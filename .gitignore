@@ -1,0 +1,9 @@
+# private workflow files (kept locally, not published)
+# the manuscript is on Overleaf; this repository holds only code, data and figures
+paper/
+overleaf/
+sync_overleaf.sh
+push_results.sh
+__pycache__/
+# superseded data from a fixed bug, not used by any script
+results_C/data/delta_scan/old_lindblad_parity_bug/

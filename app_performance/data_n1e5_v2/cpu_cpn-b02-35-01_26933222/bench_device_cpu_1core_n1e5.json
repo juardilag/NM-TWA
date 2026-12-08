@@ -1,0 +1,19 @@
+{
+ "t_med": 120.90935884401551,
+ "t_lo": 120.48819340200862,
+ "t_hi": 121.33052428602241,
+ "peak_bytes": 0,
+ "traj_steps_per_s": 1654131.6727848907,
+ "n_traj": 100000,
+ "N": 64,
+ "steps": 2000,
+ "mem_time": 12.0,
+ "batch": 100000,
+ "t_max": 20.0,
+ "platform": "cpu",
+ "device": "cpu",
+ "jax": "0.11.1",
+ "host": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+ "node": "cpn-b02-35-01.core.ccr.buffalo.edu",
+ "cpu_model": "Intel(R) Xeon(R) Gold 6230 CPU @ 2.10GHz"
+}

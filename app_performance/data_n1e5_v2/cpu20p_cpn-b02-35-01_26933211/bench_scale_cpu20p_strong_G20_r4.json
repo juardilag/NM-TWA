@@ -1,0 +1,16 @@
+{
+ "mode": "strong",
+ "g": 20,
+ "rank": 4,
+ "n_traj": 5000,
+ "t_med": 7.527433860494057,
+ "t_lo": 7.4051883749780245,
+ "t_hi": 7.649679346010089,
+ "peak_bytes": 0,
+ "platform": "cpu",
+ "device": "cpu",
+ "jax": "0.11.1",
+ "host": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+ "node": "cpn-b02-35-01.core.ccr.buffalo.edu",
+ "cpu_model": "Intel(R) Xeon(R) Gold 6230 CPU @ 2.10GHz"
+}

@@ -1,0 +1,19 @@
+{
+ "t_med": 0.4303901409730315,
+ "t_lo": 0.42777744302293286,
+ "t_hi": 0.4366036190185696,
+ "peak_bytes": 4019405824,
+ "traj_steps_per_s": 464694659.47300154,
+ "n_traj": 100000,
+ "N": 64,
+ "steps": 2000,
+ "mem_time": 12.0,
+ "batch": 100000,
+ "t_max": 20.0,
+ "platform": "gpu",
+ "device": "NVIDIA A100-PCIE-40GB",
+ "jax": "0.11.1",
+ "host": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+ "node": "cpn-c04-35.core.ccr.buffalo.edu",
+ "cpu_model": "Intel(R) Xeon(R) Gold 6330 CPU @ 2.00GHz"
+}

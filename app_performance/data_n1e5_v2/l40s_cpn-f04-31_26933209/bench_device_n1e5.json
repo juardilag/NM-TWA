@@ -1,0 +1,19 @@
+{
+ "t_med": 0.9144987080362625,
+ "t_lo": 0.909501330985222,
+ "t_hi": 0.9182288000010885,
+ "peak_bytes": 4019406080,
+ "traj_steps_per_s": 218699051.45023936,
+ "n_traj": 100000,
+ "N": 64,
+ "steps": 2000,
+ "mem_time": 12.0,
+ "batch": 100000,
+ "t_max": 20.0,
+ "platform": "gpu",
+ "device": "NVIDIA L40S",
+ "jax": "0.11.1",
+ "host": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+ "node": "cpn-f04-31.core.ccr.buffalo.edu",
+ "cpu_model": "INTEL(R) XEON(R) PLATINUM 8562Y+"
+}

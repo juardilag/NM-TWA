@@ -1,0 +1,27 @@
+# Environment for the scripts of this repository, with the versions the paper's data,
+# figures and numbers were produced with.
+#
+#   conda env create -f environment.yml
+#   conda activate nm-twa
+#   pip install "keldax @ git+https://github.com/juardilag/keldax.git@v0.9.0"
+#
+# This installs the CPU build of JAX, which is enough to redraw every figure and print
+# every number from the shipped data. The production runs need a GPU. For an NVIDIA GPU
+# with a CUDA 13 driver, replace the CPU build after activating the environment:
+#
+#   pip install "jax[cuda13]==0.9.2"
+#
+# (use "jax[cuda12]==0.9.2" for a CUDA 12 driver).
+name: nm-twa
+channels:
+  - conda-forge
+dependencies:
+  - python=3.14
+  - numpy=2.4.4
+  - scipy=1.17.1
+  - matplotlib=3.10.8
+  - qutip=5.2.3
+  - pip
+  - pip:
+      - jax==0.9.2
+      - jaxlib==0.9.2

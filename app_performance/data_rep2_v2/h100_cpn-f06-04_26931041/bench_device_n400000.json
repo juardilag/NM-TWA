@@ -1,0 +1,19 @@
+{
+ "t_med": 0.7675990200368688,
+ "t_lo": 0.7610394689836539,
+ "t_hi": 0.7717982239555568,
+ "peak_bytes": 12822405632,
+ "traj_steps_per_s": 1042210814.6536912,
+ "n_traj": 400000,
+ "N": 64,
+ "steps": 2000,
+ "mem_time": 12.0,
+ "batch": 400000,
+ "t_max": 20.0,
+ "platform": "gpu",
+ "device": "NVIDIA H100 80GB HBM3",
+ "jax": "0.11.1",
+ "host": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+ "node": "cpn-f06-04.core.ccr.buffalo.edu",
+ "cpu_model": "Intel(R) Xeon(R) Platinum 8468"
+}
