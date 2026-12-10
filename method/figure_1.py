@@ -309,14 +309,21 @@ def panel_b(ax):
     # imaginary and nonzero; its real part starts at zero.
     wq = np.linspace(1e-6, 40 * WC, 400001)
     Jq = J_of(wq)
-    tau = np.linspace(0.0, 1.0, 400) * 40.0
+    # Up to where both functions have settled: further out is flat line.
+    tau = np.linspace(0.0, 1.0, 400) * 16.0
     C, S = np.cos(wq[None, :] * tau[:, None]), np.sin(wq[None, :] * tau[:, None])
     SR = np.trapezoid(Jq * S, wq, axis=1) + 1j * np.trapezoid(Jq * C, wq, axis=1)
     Jc = 0.5 * Jq / np.tanh(wq / (2 * TEMP))
     NK = np.trapezoid(Jc * C, wq, axis=1) - 1j * np.trapezoid(Jc * S, wq, axis=1)
     x = tau / tau[-1]
 
-    def mini(rect, f, col, ytop=1.45):
+    SR, NK = SR / np.abs(SR).max(), NK / np.abs(NK).max()
+    # ONE y-range for both, fitted to the data of both, so neither panel has
+    # blank space and their amplitudes compare.
+    lo = min(SR.real.min(), SR.imag.min(), NK.real.min(), NK.imag.min())
+    YLIM = (lo - 0.10, 1.08)
+
+    def mini(rect, f, col):
         axi = _mini(ax, rect)
         f = f / np.abs(f).max()
         axi.axhline(0, lw=0.5, color="0.8", zorder=1)
@@ -324,7 +331,7 @@ def panel_b(ax):
         axi.plot(x, f.imag, lw=LW * 0.75, ls=(0, (3, 1.6)), color=col,
                  zorder=3)
         axi.set_xlim(0, 1)
-        axi.set_ylim(-1.1, ytop)
+        axi.set_ylim(*YLIM)
         axi.text(1.0, -0.04, r"$\tau$", fontsize=LAB, ha="right", va="top",
                  transform=axi.transAxes)
         return axi
