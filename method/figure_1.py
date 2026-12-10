@@ -371,7 +371,7 @@ def panel_c(ax):
     R = np.array([[np.cos(ang), -np.sin(ang)], [np.sin(ang), np.cos(ang)]])
     C = R @ np.diag([sa ** 2, sb ** 2]) @ R.T
     Ci = np.linalg.inv(C)
-    mu = np.array([0.56, 0.55])
+    mu = np.array([0.66, 0.55])
     g = np.linspace(-0.2, 1.3, 300)
     X, Y = np.meshgrid(g, g)
     d = np.stack([X - mu[0], Y - mu[1]], -1)
@@ -383,7 +383,7 @@ def panel_c(ax):
     dm = pts - mu
     pts = pts[np.einsum("ni,ij,nj->n", dm, Ci, dm) < 2.0 ** 2][:32]
     axw.plot(pts[:, 0], pts[:, 1], ".", ms=3.6, color=BLUE, zorder=4)
-    axw.set_xlim(0, 1.12)
+    axw.set_xlim(0, 1.24)
     axw.set_ylim(0, 1.12)
     axw.text(1.02, 0.0, r"$\phi_\mu$", fontsize=LAB, ha="left", va="center",
              transform=axw.transAxes)
@@ -421,7 +421,10 @@ def panel_c(ax):
                  clip_on=False)
     axi.plot(x, mean, lw=1.6, color=TEAL, zorder=4)
     axi.set_xlim(-0.035, 1)
-    axi.set_ylim(-1.25, 1.75)
+    # Fitted to the trajectories and their starting dots: no blank band.
+    allv = mean[None, :] + devs
+    pad = 0.04 * (allv.max() - allv.min())
+    axi.set_ylim(allv.min() - pad, allv.max() + pad)
     axi.text(1.0, -0.04, r"$t$", fontsize=LAB, ha="right", va="top",
              transform=axi.transAxes)
     ax.text(0.74, 0.19, r"$\langle\hat{\mathcal{O}}(t)\rangle$", fontsize=LAB,
