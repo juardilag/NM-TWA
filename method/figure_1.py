@@ -221,7 +221,7 @@ def panel_a(ax):
                                 boxstyle="round,pad=0.008,rounding_size=0.03",
                                 lw=0.7, ls=(0, (2.5, 2)), edgecolor="0.62",
                                 facecolor="none", zorder=2))
-    ax.text(0.1625, 0.17, r"$H_S$", fontsize=LAB, ha="center", color=BLUE)
+    ax.text(0.1625, 0.17, r"$\hat H_S$", fontsize=LAB, ha="center", color=BLUE)
     ax.text(0.1625, 0.06, "system", fontsize=SMALL, ha="center", color=BLUE)
 
     # H_S AS ITS SPECTRUM. Any system Hamiltonian has one, so this commits to
@@ -251,7 +251,7 @@ def panel_a(ax):
     ax.annotate("", xy=(0.445, 0.495), xytext=(0.290, 0.495),
                 arrowprops=dict(arrowstyle="<->", lw=LW_THIN, color="0.4",
                                 mutation_scale=8))
-    ax.text(0.3675, 0.565, r"$A$", fontsize=LAB, ha="center")
+    ax.text(0.3675, 0.565, r"$\hat A$", fontsize=LAB, ha="center")
 
     # The bath, AS ITS SPECTRAL DENSITY, and the frequencies of A over it.
     axi = _mini(ax, [0.46, 0.29, 0.50, 0.44])
@@ -274,7 +274,7 @@ def panel_a(ax):
     ax.text(0.71, 0.06, "spectral density", fontsize=SMALL, ha="center",
             color=TEAL)
     XA = 0.80
-    axi.text(XA, 0.5 * J_of(XA) / jmax, r"$A$", fontsize=LAB, color=BLUE,
+    axi.text(XA, 0.5 * J_of(XA) / jmax, r"$\hat A$", fontsize=LAB, color=BLUE,
              ha="center", va="center")
     LX, LY = 0.33, 0.95
     axi.text(LX, LY, "Lindblad", fontsize=SMALL, color=GREY, ha="center",
@@ -293,9 +293,9 @@ def panel_b(ax):
     # Eqs. (semiclassical_eom) and (force) for one coupling operator A. The
     # noise and the memory integral carry the colours of their panels below.
     _eq_pieces(ax, 0.905, fontsize=SMALL + 0.5, pieces=[
-        (r"$\dot\phi=\{\phi,$", "black", 0.008),
+        (r"$\dot\phi_\mu=\{\phi_\mu,$", "black", 0.008),
         (r"$H_S$", BLUE, 0.002),
-        (r"$\}_p+\{\phi,A\}_p\,F^*+{\rm c.c.}$", "black"),
+        (r"$\}_p+\big(\{\phi_\mu,A\}_p\,F^*+{\rm c.c.}\big)$", "black"),
     ])
     _eq_pieces(ax, 0.745, fontsize=SMALL + 0.5, pieces=[
         (r"$F(t)=$", "black"),
