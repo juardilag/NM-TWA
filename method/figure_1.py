@@ -5,17 +5,17 @@ input is a microscopic reservoir rather than a Lindblad master equation.
 
 WHAT EACH PANEL HAS TO CARRY, and why it is drawn and not written:
 
-  (a) the INPUT is a spectral density with shape. Drawn as a real curve with the
-      system frequency marked on it and the flat Lindblad rate over it in grey,
-      because "the bath has structure where the system lives" is the entire
-      premise and a written rate would state the opposite.
-  (b) the ONLY approximation, and what it leaves: the Langevin equation, with
-      the two objects it introduces drawn as the functions they are, a decaying
-      kernel in tau and a coloured spectrum in omega. Leader lines into a
-      formula were what the previous version used and they crossed it. The
-      spectrum is labelled as the spectrum OF XI, because xi is what the
-      equation above it contains: Sigma^K appears nowhere in the equation, and
-      labelled only by its own symbol it reads as a third object.
+  (a) a generic driven system (H_S drawn as its spectrum of levels and bands in the
+      box; nothing of the bath inside it) coupled through A to a bath drawn
+      as its J(omega): an Ohmic background with a resonance. Over J, in blue,
+      the frequencies at which A acts, broad and with two peaks; the bullets
+      are the values of J at their centres, all the Lindblad limit uses.
+  (b) the Langevin equation with the force written out, noise in the noise
+      colour and the memory integral in the memory colour, and the two bath
+      functions computed from the J of (a): Sigma^R(tau) = i int J e^{-i w tau}
+      and the noise correlation, real parts solid, imaginary parts dashed.
+      Sigma^R(0+) = i int J is imaginary and nonzero (J. Marino, 2026-12-09);
+      no memory cutoff is drawn.
   (c) the ensemble: discrete Wigner points on the sphere, propagated, averaged.
 
   There were four stages. The third was the bath elimination, drawn as a delay
@@ -133,20 +133,75 @@ def _arrow(fig, x, y=0.46):
                                        lw=1.0, color="0.4", zorder=5))
 
 
+# ------------------------------------------------------------------ the bath
+# ONE REALISTIC SPECTRAL DENSITY FOR (a) AND (b): an Ohmic background with an
+# exponential cutoff and one resonance on top of it (a structured reservoir: a
+# lossy mode, a phonon line). Panel (b) computes both of its functions from this
+# J, so the two panels show the same bath. Frequencies in units where the
+# drawn omega axis runs from 0 to 1.
+ALPHA, WC = 1.5, 0.30                    # Ohmic background, cutoff
+WP, GP, BP = 0.64, 0.07, 0.045           # the resonance: centre, half-width, weight
+TEMP = 0.10                              # bath temperature (noise only)
+
+
+def J_of(w):
+    w = np.asarray(w, dtype=float)
+    return (ALPHA * w * np.exp(-w / WC)
+            + BP * (GP / np.pi) * (1.0 / ((w - WP) ** 2 + GP ** 2)
+                                  - 1.0 / ((w + WP) ** 2 + GP ** 2)))
+
+
+# The frequencies at which A acts on the bath: two broad lines, not one sharp
+# transition (A of an interacting, driven system has a wide support). Their
+# centres are where the Lindblad limit reads J.
+A_PEAKS = ((0.30, 0.070, 1.0), (0.56, 0.045, 0.8))
+
+
+def _spec_A(w):
+    return sum(h * np.exp(-0.5 * ((w - c) / s) ** 2) for c, s, h in A_PEAKS)
+
+
+def _eq_pieces(ax, y, pieces, fontsize=LAB):
+    """Draw one centred line of LaTeX made of differently coloured pieces.
+
+    usetex does not carry \\color into the PDF, so the colours of the noise and
+    memory terms are separate text objects, laid side by side from their
+    rendered widths.
+    """
+    fig = ax.figure
+    r = fig.canvas.get_renderer()
+    pieces = [pc if len(pc) == 3 else (*pc, 0.018) for pc in pieces]
+    arts = [ax.text(0, y, s, fontsize=fontsize, color=c, ha="left",
+                    va="baseline") for s, c, _ in pieces]
+    inv = ax.transData.inverted()
+    widths = []
+    for a in arts:
+        bb = a.get_window_extent(renderer=r)
+        x0, _ = inv.transform((bb.x0, bb.y0))
+        x1, _ = inv.transform((bb.x1, bb.y0))
+        widths.append(x1 - x0)
+    # Rendered extents are tight, so a leading \, is lost: the spacing after
+    # each piece (a binary operator's by default) is put back by hand.
+    gaps = [g for _, _, g in pieces][:-1]
+    x = 0.5 - (sum(widths) + sum(gaps)) / 2
+    for a, wdt, g in zip(arts, widths, gaps + [0.0]):
+        a.set_x(x)
+        x += wdt + g
+
+
 # ------------------------------------------------------------------ the stages
 def panel_a(ax):
-    """Spins, and a reservoir that has structure at the system's own frequency.
+    """A generic driven system, and the reservoir it couples to through A.
 
-    The whole stage sits 0.09 lower than its natural placement: laid out from the
-    top it ran 0.21 to 0.96, centred on 0.59 against a panel centred on 0.50, and
-    every bit of the slack was underneath the spectral density.
+    The system is a box with interacting spins AND a bosonic mode in it: the
+    method treats any phase-space system, not a cavity. The bath is outside the
+    box and is drawn only as what the method takes from it, J(omega). Over J,
+    in the system's colour, the frequencies at which A acts: broad and with
+    several peaks, so that J varies across them.
     """
     _stage(ax, "a", "driven system, bath")
 
-    # The drive, above the system and pointing at it. It belongs in the input
-    # panel because it is what the rest of the paper turns on: a coherent drive
-    # moves both the response frequency and the order-parameter direction, which
-    # is the pair of failures sec:lmg prices.
+    # The drive, above the system and pointing at it.
     xd = np.linspace(0, 1, 160)
     ax.plot(0.035 + 0.26 * xd, 0.792 + 0.035 * np.sin(5.2 * np.pi * xd),
             lw=LW * 0.8, color=PURPLE, zorder=3)
@@ -156,133 +211,131 @@ def panel_a(ax):
     ax.text(0.325, 0.792, r"$\Omega$", fontsize=LAB, ha="left", va="center",
             color=PURPLE)
 
-    # The bath is labelled by its state, not by {omega_k, g_k} "at T": modes
-    # and couplings have no temperature; the bath's initial state has.
-    # "Gaussian": the method's one assumption on that state (Sec. II), thermal or not.
     ax.text(0.71, 0.86, r"Gaussian bath", fontsize=SMALL + 0.5,
             ha="center", va="center", color=TEAL)
 
-    # THE SYSTEM IS A BOX, and the cavity is inside it. In this construction a
-    # mode is never a third sector: it is either part of H_S, integrated with the
-    # spins, or part of the reservoir, in which case it IS the J(omega) on the
-    # right -- which is what app:cavity measures. Drawn between the two it would
-    # show three sectors where the method has two, so it goes in the box and the
-    # caption carries the alternative.
-    ax.add_patch(FancyBboxPatch((0.045, 0.247), 0.235, 0.435,
+    # The system box. Nothing of the bath is inside it.
+    ax.add_patch(FancyBboxPatch((0.045, 0.290), 0.235, 0.400,
                                 boxstyle="round,pad=0.008,rounding_size=0.03",
                                 lw=0.7, ls=(0, (2.5, 2)), edgecolor="0.62",
                                 facecolor="none", zorder=2))
-    ax.text(0.1625, 0.177, r"$H_S$", fontsize=LAB, ha="center", color=BLUE)
+    ax.text(0.1625, 0.17, r"$H_S$", fontsize=LAB, ha="center", color=BLUE)
+    ax.text(0.1625, 0.06, "system", fontsize=SMALL, ha="center", color=BLUE)
 
-    # A Dicke picture: the spins sit inside the cavity, at the antinodes of the
-    # standing wave of the mode they share (J. E. Ardila-Garcia).
-    yc, x0m, x1m = 0.465, 0.072, 0.253
-    for xm, sign in ((x0m, -1.0), (x1m, 1.0)):
-        arc = np.linspace(-1.0, 1.0, 60)
-        ax.plot(xm + sign * 0.014 * (1 - arc ** 2), yc + 0.100 * arc,
-                lw=LW * 1.6, color=BLUE, solid_capstyle="round", zorder=4)
-    xw = np.linspace(0, 1, 300)
-    xs = x0m + 0.012 + (x1m - x0m - 0.024) * xw
-    env = 0.068 * np.abs(np.sin(3 * np.pi * xw))
-    ax.fill_between(xs, yc - env, yc + env, color=SKY, alpha=0.45, lw=0, zorder=2)
-    # Spins at the three antinodes, tilted so they read as a state.
-    for k in range(3):
-        xa = x0m + 0.012 + (x1m - x0m - 0.024) * (k + 0.5) / 3
-        ax.plot(xa, yc - 0.030, "o", ms=2.0, color=BLUE, zorder=5)
-        ax.annotate("", xy=(xa + 0.010, yc + 0.034), xytext=(xa, yc - 0.030),
-                    arrowprops=dict(arrowstyle="-|>", lw=LW * 0.8, color=BLUE,
-                                    mutation_scale=5.5, shrinkA=0, shrinkB=0),
+    # H_S AS ITS SPECTRUM. Any system Hamiltonian has one, so this commits to
+    # no model: a ground level and two bands of closely spaced many-body
+    # levels. The two blue arrows are transitions A drives; their energies are
+    # the two blue peaks over J(omega) on the right, at the same ratio.
+    x0l, x1l = 0.080, 0.250
+    yg = 0.335
+    ax.plot([x0l, x1l], [yg, yg], lw=1.3, color=BLUE, zorder=4)
+    bands = []
+    # Uneven spacings inside each band, so the levels read as a many-body
+    # manifold rather than as a ladder.
+    for yc_b, offs in ((0.470, (-0.022, -0.006, 0.006, 0.024)),
+                       (0.590, (-0.036, -0.018, -0.004, 0.014, 0.034))):
+        ys_b = yc_b + np.array(offs)
+        for yl in ys_b:
+            ax.plot([x0l, x1l], [yl, yl], lw=0.7, color=BLUE, alpha=0.85,
+                    zorder=4)
+        bands.append(yc_b)
+    for xa, yb in ((0.115, bands[0]), (0.205, bands[1])):
+        ax.annotate("", xy=(xa, yb), xytext=(xa, yg),
+                    arrowprops=dict(arrowstyle="<|-|>", lw=1.0, color=SKY,
+                                    mutation_scale=6, shrinkA=0, shrinkB=0),
                     zorder=5)
 
     # The coupling to the reservoir, drawn as the operator it is.
-    ax.annotate("", xy=(0.445, 0.467), xytext=(0.290, 0.467),
+    ax.annotate("", xy=(0.445, 0.495), xytext=(0.290, 0.495),
                 arrowprops=dict(arrowstyle="<->", lw=LW_THIN, color="0.4",
                                 mutation_scale=8))
-    ax.text(0.3675, 0.537, r"$A$", fontsize=LAB, ha="center")
+    ax.text(0.3675, 0.565, r"$A$", fontsize=LAB, ha="center")
 
-    # The bath, AS ITS SPECTRAL DENSITY. The flat grey line is the Lindblad
-    # input drawn on the same axes: the difference between the two curves at
-    # omega_0 is what the rest of the paper measures.
-    axi = _mini(ax, [0.46, 0.21, 0.50, 0.50])
-    w = np.linspace(0, 1, 300)
-    J = w ** 0.5 * np.exp(-w / 0.38)
-    J = J / J.max()
+    # The bath, AS ITS SPECTRAL DENSITY, and the frequencies of A over it.
+    axi = _mini(ax, [0.46, 0.29, 0.50, 0.44])
+    w = np.linspace(0, 1, 400)
+    J = J_of(w)
+    jmax = J.max()
+    J = J / jmax
     axi.fill_between(w, 0, J, color=TEAL, alpha=0.22, lw=0)
     axi.plot(w, J, lw=LW, color=TEAL)
-    # The flat Lindblad J takes the value of J at omega_0, so the two meet there.
-    # (It was at 0.62 while J(omega_0) = 0.696: the line missed omega_0.)
-    W0 = 0.52
-    J0 = np.interp(W0, w, J)
-    # No flat Lindblad-rate line (it would mislead); the Lindblad limit
-    # is marked only by the vertical line at omega_A, where it reads J.
-    # omega_0 sits on the SLOPE, not on the peak: the premise is that the bath
-    # varies over the range the system occupies, and a system parked on the
-    # maximum would be the one case where a flat rate is locally right.
-    axi.axvline(W0, lw=1.1, ls=":", color="0.35", ymax=0.80)
-    # The one value of J(omega) the Lindblad limit uses, where the line meets it.
-    axi.plot(W0, J0, "o", ms=2.6, color="0.35", zorder=5, clip_on=False)
+    SA = 0.55 * _spec_A(w)
+    axi.plot(w, SA, lw=LW_THIN, color=BLUE, zorder=4)
+    # The Lindblad limit reads J only at the centres of A's lines.
+    for c, _, _ in A_PEAKS:
+        axi.plot(c, J_of(c) / jmax, "o", ms=2.6, color="0.35", zorder=5,
+                 clip_on=False)
     axi.set_xlim(-0.02, 1.02)
     axi.set_ylim(-0.03, 1.30)
-    axi.text(0.16, 1.26, r"$J(\omega)$", fontsize=LAB, color=TEAL,
-             ha="left", va="top")
-    axi.text(W0 + 0.03, 1.02, "Lindblad", fontsize=SMALL, color=GREY,
-             ha="left", va="center")
-    axi.text(W0, -0.07, r"$\omega_A$", fontsize=LAB, ha="center", va="top",
-             transform=axi.get_xaxis_transform(), color="0.25")
+    ax.text(0.71, 0.17, r"$J(\omega)$", fontsize=LAB, ha="center",
+            color=TEAL)
+    ax.text(0.71, 0.06, "spectral density", fontsize=SMALL, ha="center",
+            color=TEAL)
+    XA = 0.80
+    axi.text(XA, 0.5 * J_of(XA) / jmax, r"$A$", fontsize=LAB, color=BLUE,
+             ha="center", va="center")
+    LX, LY = 0.33, 0.95
+    axi.text(LX, LY, "Lindblad", fontsize=SMALL, color=GREY, ha="center",
+             va="center")
+    for c, xe in zip((A_PEAKS[0][0], A_PEAKS[1][0]), (0.27, 0.43)):
+        axi.plot([c, xe], [J_of(c) / jmax + 0.04, LY - 0.08],
+                 lw=0.6, color="0.6", zorder=4)
     axi.text(1.02, -0.07, r"$\omega$", fontsize=LAB, ha="right", va="top",
              transform=axi.get_xaxis_transform())
 
 
 def panel_b(ax):
-    """The one approximation, and the two objects it leaves behind."""
+    """The Langevin equation, and the two bath functions it contains."""
     _stage(ax, "b", "Langevin equation")
 
-    # The schematic form of Eq. (3) for one Hermitian A: the force F is named, as
-    # in the text, and spelled out on its own line.
-    ax.text(0.5, 0.900, r"$\dot\phi=\{\phi,H_S\}_p+\{\phi,A\}_p\,F$",
-            fontsize=LAB, ha="center", va="center")
-    ax.text(0.5, 0.755, r"$F=\xi-\Sigma^{R}\ast A$",
-            fontsize=LAB, ha="center", va="center")
+    # Eqs. (semiclassical_eom) and (force) for one coupling operator A. The
+    # noise and the memory integral carry the colours of their panels below.
+    _eq_pieces(ax, 0.905, fontsize=SMALL + 0.5, pieces=[
+        (r"$\dot\phi=\{\phi,$", "black", 0.008),
+        (r"$H_S$", BLUE, 0.002),
+        (r"$\}_p+\{\phi,A\}_p\,F^*+{\rm c.c.}$", "black"),
+    ])
+    _eq_pieces(ax, 0.745, fontsize=SMALL + 0.5, pieces=[
+        (r"$F(t)=$", "black"),
+        (r"$\xi(t)$", TEAL),
+        (r"$-$", "black"),
+        (r"$\int_{t_0}^{t}\!dt'\,\Sigma^{R}(t-t')\,A(t')$", PURPLE),
+    ])
 
-    # BOTH IN TIME, computed from the J(omega) of panel (a) through the
-    # Hermitian column of the bath table. The kernel decays over the memory
-    # time; for this sub-Ohmic J at finite T the noise correlation decays only
-    # as tau^(s-1), so it is still at a quarter of its start at the right edge
-    # The caption says so. In time the Hermitian kernel is a single real function.
-    S, WC, TEMP = 0.5, 0.38, 0.23        # the s, omega_c, T of panel (a)
-    wq = np.linspace(1e-6, 60 * WC, 200001)
-    Jq = wq ** S * np.exp(-wq / WC)
-    tau = np.linspace(0.0, 1.0, 300) * 9.0 / WC
-    # Sigma^R(tau) = 2 int J sin(w tau); noise correlation ~ int J coth cos(w tau)
-    SR = np.trapezoid(Jq[None, :] * np.sin(wq[None, :] * tau[:, None]), wq, axis=1)
-    NK = np.trapezoid((Jq / np.tanh(wq / (2 * TEMP)))[None, :]
-                      * np.cos(wq[None, :] * tau[:, None]), wq, axis=1)
+    # BOTH FUNCTIONS OF THE TIME LAG, computed from the J(omega) of panel (a):
+    #   Sigma^R(tau)            = i int J e^{-i w tau}             (Eq. sigmaR_main)
+    #   xi(tau) xi^*(0) average = 1/2 int J coth(w/2T) e^{-i w tau} (Eq. sigmaK_main)
+    # Real parts solid, imaginary parts dashed. Sigma^R(0+) = i int J is
+    # imaginary and nonzero; its real part starts at zero.
+    wq = np.linspace(1e-6, 40 * WC, 400001)
+    Jq = J_of(wq)
+    tau = np.linspace(0.0, 1.0, 400) * 40.0
+    C, S = np.cos(wq[None, :] * tau[:, None]), np.sin(wq[None, :] * tau[:, None])
+    SR = np.trapezoid(Jq * S, wq, axis=1) + 1j * np.trapezoid(Jq * C, wq, axis=1)
+    Jc = 0.5 * Jq / np.tanh(wq / (2 * TEMP))
+    NK = np.trapezoid(Jc * C, wq, axis=1) - 1j * np.trapezoid(Jc * S, wq, axis=1)
     x = tau / tau[-1]
 
-    axi = _mini(ax, [0.07, 0.29, 0.37, 0.37])
-    axi.plot(x, SR / np.abs(SR).max(), lw=LW, color=PURPLE)
-    # The memory cutoff of the protocol (Sec. II, step 4): the convolution keeps
-    # the kernel up to tau_mem and drops the tail beyond, shaded.
-    XM = 0.72
-    axi.axvspan(XM, 1.0, color="0.94", lw=0, zorder=0)   # = the "Redfield grows" shade of figure_crit.py
-    axi.axvline(XM, lw=LW_THIN, ls="--", color="0.45", ymax=0.80)
-    axi.text(XM + 0.02, 0.98, r"$\tau_{\rm mem}$", fontsize=SMALL, color="0.3",
-             ha="left", va="center")
-    axi.set_xlim(0, 1)
-    axi.set_ylim(-0.1, 1.12)
-    axi.text(1.0, -0.04, r"$\tau$", fontsize=LAB, ha="right", va="top",
-             transform=axi.transAxes)
+    def mini(rect, f, col, ytop=1.45):
+        axi = _mini(ax, rect)
+        f = f / np.abs(f).max()
+        axi.axhline(0, lw=0.5, color="0.8", zorder=1)
+        axi.plot(x, f.real, lw=LW, color=col, zorder=3)
+        axi.plot(x, f.imag, lw=LW * 0.75, ls=(0, (3, 1.6)), color=col,
+                 zorder=3)
+        axi.set_xlim(0, 1)
+        axi.set_ylim(-1.1, ytop)
+        axi.text(1.0, -0.04, r"$\tau$", fontsize=LAB, ha="right", va="top",
+                 transform=axi.transAxes)
+        return axi
+
+    axi = mini([0.07, 0.29, 0.37, 0.37], SR, PURPLE)
     ax.text(0.255, 0.17, r"$\Sigma^{R}(\tau)$", fontsize=LAB, ha="center",
             color=PURPLE)
     ax.text(0.255, 0.06, "memory", fontsize=SMALL, ha="center", color=PURPLE)
 
-    axj = _mini(ax, [0.57, 0.29, 0.37, 0.37])
-    axj.plot(x, NK / np.abs(NK).max(), lw=LW, color=TEAL)
-    axj.set_xlim(0, 1)
-    axj.set_ylim(-0.1, 1.12)
-    axj.text(1.0, -0.04, r"$\tau$", fontsize=LAB, ha="right", va="top",
-             transform=axj.transAxes)
-    ax.text(0.755, 0.17, r"$\overline{\xi(\tau)\xi(0)}$", fontsize=LAB,
+    mini([0.57, 0.29, 0.37, 0.37], NK, TEAL)
+    ax.text(0.755, 0.17, r"$\overline{\xi(\tau)\,\xi^*(0)}$", fontsize=LAB,
             ha="center", color=TEAL)
     ax.text(0.755, 0.06, "noise", fontsize=SMALL, ha="center", color=TEAL)
 
@@ -406,9 +459,10 @@ def panel_c(ax):
 def build():
     mpl.rcParams.update(FONT)
     fig, axes = plt.subplots(1, 3, figsize=(TWO_COLUMN, FIG_H))
+    # Layout first: panel (b) places its equation from rendered text widths.
+    fig.subplots_adjust(left=_L, right=_R, top=_TOP, bottom=_BOT, wspace=_WS)
     for ax, fn in zip(axes, (panel_a, panel_b, panel_c)):
         fn(ax)
-    fig.subplots_adjust(left=_L, right=_R, top=_TOP, bottom=_BOT, wspace=_WS)
     for x in ARROW_X:
         _arrow(fig, x, ARROW_Y)
     p = os.path.join(HERE, "figures", "figure_1.pdf")
