@@ -378,7 +378,9 @@ def panel_c(ax):
     W = np.exp(-0.5 * np.einsum("...i,ij,...j->...", d, Ci, d))
     for lev, a in zip(([0.08, 1.01], [0.3, 1.01], [0.6, 1.01]), (0.20, 0.25, 0.35)):
         axw.contourf(X, Y, W, levels=lev, colors=[SKY], alpha=a, zorder=1)
-    pts = rng.multivariate_normal(mu, C, 60)
+    # A batch drawn a little wider than rho_W and cut at its outer contour,
+    # so the dots cover the distribution instead of crowding its centre.
+    pts = np.random.default_rng(11).multivariate_normal(mu, 1.8 * C, 200)
     # Samples inside the outer contour only, so none sits on the frame.
     dm = pts - mu
     pts = pts[np.einsum("ni,ij,nj->n", dm, Ci, dm) < 2.0 ** 2][:32]
@@ -417,10 +419,11 @@ def panel_c(ax):
         axi.plot(x, mean + d, lw=0.5, color=GREY, alpha=0.35, zorder=2)
         # Each trajectory starts at one of the initial conditions sampled on
         # the left, in their colour.
-        axi.plot(x[0], mean[0] + d[0], ".", ms=3.6, color=BLUE, zorder=5,
+        # On the y axis itself (t = 0), drawn over the spine.
+        axi.plot(x[0], mean[0] + d[0], ".", ms=3.6, color=BLUE, zorder=12,
                  clip_on=False)
     axi.plot(x, mean, lw=1.6, color=TEAL, zorder=4)
-    axi.set_xlim(-0.035, 1)
+    axi.set_xlim(0, 1)
     # Fitted to the trajectories and their starting dots: no blank band.
     allv = mean[None, :] + devs
     pad = 0.04 * (allv.max() - allv.min())
