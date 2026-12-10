@@ -367,21 +367,24 @@ def panel_c(ax):
     # as dots. A tilted, squeezed Gaussian, so it reads as no particular state.
     rng = np.random.default_rng(7)
     axw = _mini(ax, [0.07, 0.30, 0.33, 0.56])
-    ang, sa, sb = 0.6, 0.20, 0.085
+    ang, sa, sb = 0.6, 0.26, 0.115
     R = np.array([[np.cos(ang), -np.sin(ang)], [np.sin(ang), np.cos(ang)]])
     C = R @ np.diag([sa ** 2, sb ** 2]) @ R.T
     Ci = np.linalg.inv(C)
-    mu = np.array([0.55, 0.55])
-    g = np.linspace(0, 1.1, 220)
+    mu = np.array([0.56, 0.55])
+    g = np.linspace(-0.2, 1.3, 300)
     X, Y = np.meshgrid(g, g)
     d = np.stack([X - mu[0], Y - mu[1]], -1)
     W = np.exp(-0.5 * np.einsum("...i,ij,...j->...", d, Ci, d))
     for lev, a in zip(([0.08, 1.01], [0.3, 1.01], [0.6, 1.01]), (0.20, 0.25, 0.35)):
         axw.contourf(X, Y, W, levels=lev, colors=[SKY], alpha=a, zorder=1)
-    pts = rng.multivariate_normal(mu, C, 32)
-    axw.plot(pts[:, 0], pts[:, 1], ".", ms=3.0, color=BLUE, zorder=4)
-    axw.set_xlim(0, 1.1)
-    axw.set_ylim(0, 1.1)
+    pts = rng.multivariate_normal(mu, C, 60)
+    # Samples inside the outer contour only, so none sits on the frame.
+    dm = pts - mu
+    pts = pts[np.einsum("ni,ij,nj->n", dm, Ci, dm) < 2.0 ** 2][:32]
+    axw.plot(pts[:, 0], pts[:, 1], ".", ms=3.6, color=BLUE, zorder=4)
+    axw.set_xlim(0, 1.12)
+    axw.set_ylim(0, 1.12)
     axw.text(1.02, 0.0, r"$\phi_\mu$", fontsize=LAB, ha="left", va="center",
              transform=axw.transAxes)
     axw.text(-0.04, 1.0, r"$\phi_\nu$", fontsize=LAB, ha="right", va="top",
@@ -403,7 +406,7 @@ def panel_c(ax):
     # the average of the grey ones: its damping is their dephasing.
     devs = []
     for _ in range(10):
-        y0 = rng.uniform(-0.3, 0.3)
+        y0 = rng.uniform(-0.6, 0.6)
         om = rng.uniform(9.0, 16.0)
         c, ph = rng.uniform(0.4, 0.8), rng.uniform(0, 2 * np.pi)
         devs.append(y0 * np.cos(om * x)
@@ -412,9 +415,13 @@ def panel_c(ax):
     devs -= devs.mean(axis=0)
     for d in devs:
         axi.plot(x, mean + d, lw=0.5, color=GREY, alpha=0.35, zorder=2)
+        # Each trajectory starts at one of the initial conditions sampled on
+        # the left, in their colour.
+        axi.plot(x[0], mean[0] + d[0], ".", ms=3.6, color=BLUE, zorder=5,
+                 clip_on=False)
     axi.plot(x, mean, lw=1.6, color=TEAL, zorder=4)
-    axi.set_xlim(0, 1)
-    axi.set_ylim(-1.25, 1.45)
+    axi.set_xlim(-0.035, 1)
+    axi.set_ylim(-1.25, 1.75)
     axi.text(1.0, -0.04, r"$t$", fontsize=LAB, ha="right", va="top",
              transform=axi.transAxes)
     ax.text(0.74, 0.19, r"$\langle\hat{\mathcal{O}}(t)\rangle$", fontsize=LAB,
