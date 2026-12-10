@@ -80,7 +80,7 @@ def panel(ax, ds, mk):
                             [wm[-1] + (wm[-1] - wm[-2]) / 2]])
     for k in np.flatnonzero(grow):     # each frequency shades its own cell
         ax.axvspan(edges[k], edges[k + 1], color="0.94", lw=0,
-                   label="Redfield grows" if not ax.patches else None)
+                   label="Redfield unstable" if not ax.patches else None)
     stable = dict(zip(wm, ~grow))
     wr, vr = _load("redfield", eps, ds)
     # positive to 1e-3 (the smallest eigenvalue, v[1]) and no growing mode
@@ -172,7 +172,7 @@ def figure(tag, DS):
             if ll not in l:
                 h.append(hh)
                 l.append(ll)
-    order = [l.index(x) for x in ("Redfield", "Redfield grows", "Lindblad", "NM-TWA", "HEOM", "thermal")
+    order = [l.index(x) for x in ("Redfield", "Redfield unstable", "Lindblad", "NM-TWA", "HEOM", "thermal")
              if x in l]
     fig.legend([h[k] for k in order], [l[k] for k in order], loc="outside upper center",
                frameon=False, ncol=3, handlelength=1.8, columnspacing=1.0)
