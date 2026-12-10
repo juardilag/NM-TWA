@@ -16,7 +16,9 @@ WHAT EACH PANEL HAS TO CARRY, and why it is drawn and not written:
       and the noise correlation, real parts solid, imaginary parts dashed.
       Sigma^R(0+) = i int J is imaginary and nonzero (J. Marino, 2026-12-09);
       no memory cutoff is drawn.
-  (c) the ensemble: discrete Wigner points on the sphere, propagated, averaged.
+  (c) the ensemble: initial conditions sampled from rho_W(t=0) over two generic
+      phase-space variables (not a Bloch sphere: the system need not be a spin),
+      propagated, averaged.
 
   There were four stages. The third was the bath elimination, drawn as a delay
   between two times; it is gone because the bath's response IS Sigma^R(tau) and
@@ -358,77 +360,34 @@ def panel_c(ax):
     """
     _stage(ax, "c", "sample and average")
 
-    # ---------------------------------------------------------------- the ball
-    # cy IS THE VERTICAL CENTRE OF THE `_mini` BESIDE IT (0.30 + 0.56/2), so the
-    # two objects in this stage sit on one line rather than stepping down, and r
-    # is as large as the panel's left half allows, which is what fills the band
-    # the label rows cannot be moved into.
-    cx, cy, r = 0.26, 0.57, 0.215
-    ry = r * SPH                   # equal PHYSICAL extent in x and y
-    asp = 0.34                     # foreshortening of a circle seen near edge-on
-    th = np.linspace(0, 2 * np.pi, 240)
-    for f, g in zip(np.linspace(1.0, 0.1, 22), np.linspace(0.94, 0.995, 22)):
-        ax.add_patch(Ellipse((cx, cy), 2 * r * f, 2 * ry * f, fill=True, lw=0,
-                             fc=str(g), zorder=1))
-    ax.add_patch(Ellipse((cx, cy), 2 * r, 2 * ry, fill=False, lw=0.9,
-                         ec="0.68", zorder=5))
-
-    # Equator and meridian, each split at its own horizon: near half solid, far
-    # half faint. Drawn as two whole ellipses they read as rings lying on a disc.
-    # The depth runs with sin(th) for one and cos(th) for the other, so the two
-    # masks differ and cannot share a loop.
-    eq_x, eq_y = r * np.cos(th), asp * ry * np.sin(th)
-    mer_x, mer_y = asp * r * np.cos(th), ry * np.sin(th)
-    for gx, gy, near in ((eq_x, eq_y, np.sin(th) < 0),
-                         (mer_x, mer_y, np.cos(th) > 0)):
-        ax.plot(cx + np.where(near, gx, np.nan), cy + np.where(near, gy, np.nan),
-                lw=0.75, color="0.72", zorder=4)
-        ax.plot(cx + np.where(~near, gx, np.nan), cy + np.where(~near, gy, np.nan),
-                lw=0.7, color="0.90", zorder=2)
-
-    # THE SAMPLES ARE A CLUSTER, NOT A SCATTER. rho_W here is a spin coherent
-    # state, whose discrete representative fixes the component along n and takes
-    # the two transverse ones from {-1,+1}: the draws sit in a tight group about
-    # n, not spread over the sphere. The first version drew 20 uniformly random
-    # surface points, which is the Wigner function of nothing the paper samples.
+    # ------------------------------------------------- the Wigner function
+    # GENERIC PHASE SPACE, NOT A BLOCH SPHERE: the system need not be a spin,
+    # so rho_W is drawn as a density over two of its phase-space variables
+    # phi_1, phi_2 (the phi of panel (b)), with the sampled initial conditions
+    # as dots. A tilted, squeezed Gaussian, so it reads as no particular state.
     rng = np.random.default_rng(7)
-    n = np.array([0.25, -0.70, 0.66])
-    n /= np.linalg.norm(n)
-    e1 = np.cross(n, [0.0, 0.0, 1.0]); e1 /= np.linalg.norm(e1)
-    e2 = np.cross(n, e1)
-    M = 44
-    a_ = rng.uniform(0, 2 * np.pi, M)
-    # sqrt of a uniform gives a flat areal density on the cap, so the cluster
-    # reads as a distribution rather than as a ring.
-    rad = 0.55 * np.sqrt(rng.uniform(0.0, 1.0, M))
-    pts = (n[None, :] + rad[:, None] * (np.cos(a_)[:, None] * e1[None, :]
-                                        + np.sin(a_)[:, None] * e2[None, :]))
-    pts /= np.linalg.norm(pts, axis=1, keepdims=True)
-    # ORTHOGRAPHIC, AND THEREFORE NORM-PRESERVING. The screen ordinate was
-    # 0.34 py + 0.95 pz, whose coefficients have length 1.009, so a point near
-    # the top of the ball projected up to 0.9 % beyond the outline and sat
-    # visibly outside it. With (asp, sqrt(1 - asp^2)) the pair is a rotation of
-    # (py, pz): the ordinate and the depth below are its two components, no
-    # point can leave the ellipse, and the horizon is exact rather than assumed
-    # to be py = 0.
-    cos_e = np.sqrt(1.0 - asp ** 2)
-    proj = lambda v: (cx + r * v[0], cy + ry * (asp * v[1] + cos_e * v[2]))
-    px, py, pz = pts[:, 0], pts[:, 1], pts[:, 2]
-    depth = asp * pz - cos_e * py
-    # One marker size for every draw: these are samples of one Wigner
-    # distribution, so a size that varied with depth would read as a weight.
-    for i in np.argsort(depth):
-        front = depth[i] > 0
-        X, Y = proj(pts[i])
-        ax.plot(X, Y, ".", ms=5.0, color=SKY,
-                alpha=1.0 if front else 0.45, zorder=6 if front else 3)
-    ax.annotate("", xy=proj(1.3 * n),
-                xytext=(cx, cy),
-                arrowprops=dict(arrowstyle="-|>", lw=LW * 0.8, color=BLUE,
-                                mutation_scale=9, shrinkA=0, shrinkB=0),
-                zorder=7)
-    ax.text(0.26, 0.19, r"$\rho_W$", fontsize=LAB, ha="center")
-    ax.text(0.26, 0.06, "initial sampling", fontsize=SMALL, ha="center", color="0.35")
+    axw = _mini(ax, [0.07, 0.30, 0.33, 0.56])
+    ang, sa, sb = 0.6, 0.20, 0.085
+    R = np.array([[np.cos(ang), -np.sin(ang)], [np.sin(ang), np.cos(ang)]])
+    C = R @ np.diag([sa ** 2, sb ** 2]) @ R.T
+    Ci = np.linalg.inv(C)
+    mu = np.array([0.55, 0.55])
+    g = np.linspace(0, 1.1, 220)
+    X, Y = np.meshgrid(g, g)
+    d = np.stack([X - mu[0], Y - mu[1]], -1)
+    W = np.exp(-0.5 * np.einsum("...i,ij,...j->...", d, Ci, d))
+    for lev, a in zip(([0.08, 1.01], [0.3, 1.01], [0.6, 1.01]), (0.20, 0.25, 0.35)):
+        axw.contourf(X, Y, W, levels=lev, colors=[SKY], alpha=a, zorder=1)
+    pts = rng.multivariate_normal(mu, C, 32)
+    axw.plot(pts[:, 0], pts[:, 1], ".", ms=3.0, color=BLUE, zorder=4)
+    axw.set_xlim(0, 1.1)
+    axw.set_ylim(0, 1.1)
+    axw.text(1.02, 0.0, r"$\phi_1$", fontsize=LAB, ha="left", va="center",
+             transform=axw.transAxes)
+    axw.text(-0.04, 1.0, r"$\phi_2$", fontsize=LAB, ha="right", va="top",
+             transform=axw.transAxes)
+    ax.text(0.235, 0.19, r"$\rho_W(t=0)$", fontsize=LAB, ha="center")
+    ax.text(0.235, 0.06, "initial sampling", fontsize=SMALL, ha="center", color="0.35")
 
     # ------------------------------------------------------------ the ensemble
     axi = _mini(ax, [0.53, 0.30, 0.42, 0.56])
