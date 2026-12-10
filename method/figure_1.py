@@ -16,8 +16,8 @@ WHAT EACH PANEL HAS TO CARRY, and why it is drawn and not written:
       and the noise correlation, real parts solid, imaginary parts dashed.
       Sigma^R(0+) = i int J is imaginary and nonzero (J. Marino, 2026-12-09);
       no memory cutoff is drawn.
-  (c) the ensemble: initial conditions sampled from rho_W(t=0) over two generic
-      phase-space variables (not a Bloch sphere: the system need not be a spin),
+  (c) the ensemble: initial conditions sampled from rho_W(t=0) projected onto two of the
+      phase-space variables phi_mu, phi_nu (not a Bloch sphere: the system need not be a spin),
       propagated, averaged.
 
   There were four stages. The third was the bath elimination, drawn as a delay
@@ -362,8 +362,8 @@ def panel_c(ax):
 
     # ------------------------------------------------- the Wigner function
     # GENERIC PHASE SPACE, NOT A BLOCH SPHERE: the system need not be a spin,
-    # so rho_W is drawn as a density over two of its phase-space variables
-    # phi_1, phi_2 (the phi of panel (b)), with the sampled initial conditions
+    # so rho_W is drawn as a density projected onto two of its many phase-space
+    # variables phi_mu, phi_nu (the phi of panel (b)), with the sampled initial conditions
     # as dots. A tilted, squeezed Gaussian, so it reads as no particular state.
     rng = np.random.default_rng(7)
     axw = _mini(ax, [0.07, 0.30, 0.33, 0.56])
@@ -382,9 +382,9 @@ def panel_c(ax):
     axw.plot(pts[:, 0], pts[:, 1], ".", ms=3.0, color=BLUE, zorder=4)
     axw.set_xlim(0, 1.1)
     axw.set_ylim(0, 1.1)
-    axw.text(1.02, 0.0, r"$\phi_1$", fontsize=LAB, ha="left", va="center",
+    axw.text(1.02, 0.0, r"$\phi_\mu$", fontsize=LAB, ha="left", va="center",
              transform=axw.transAxes)
-    axw.text(-0.04, 1.0, r"$\phi_2$", fontsize=LAB, ha="right", va="top",
+    axw.text(-0.04, 1.0, r"$\phi_\nu$", fontsize=LAB, ha="right", va="top",
              transform=axw.transAxes)
     ax.text(0.235, 0.19, r"$\rho_W(t=0)$", fontsize=LAB, ha="center")
     ax.text(0.235, 0.06, "initial sampling", fontsize=SMALL, ha="center", color="0.35")
