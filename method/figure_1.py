@@ -5,7 +5,7 @@ input is a microscopic reservoir rather than a Lindblad master equation.
 
 WHAT EACH PANEL HAS TO CARRY, and why it is drawn and not written:
 
-  (a) a generic driven system (H_S drawn as a well with its levels and wavefunctions in
+  (a) a generic driven system (H_S drawn as a well with its levels in
       the box; nothing of the bath inside it) coupled through A to a bath drawn
       as its J(omega): an Ohmic background with a resonance. Over J, in blue,
       the frequencies at which A acts, broad and with two peaks; the bullets
@@ -164,11 +164,11 @@ def _spec_A(w):
 
 
 V_TOP = 0.70                             # top of the drawn well, in units of its depth
-ARROW = "#2E9BE0"                        # the transitions, darker than the SKY of the wavefunctions
+ARROW = "#2E9BE0"                        # the transitions, lighter than the levels
 
 
 def _well():
-    """Morse potential (depth 1): grid, V, lowest levels and wavefunctions.
+    """Morse potential (depth 1): grid, V and lowest levels.
 
     With anharmonicity x, E_n - E_0 is proportional to n [1 - x (n + 1)]; x is fixed by
     the ratio of the two frequencies of A_PEAKS.
@@ -181,11 +181,7 @@ def _well():
     h = q[1] - q[0]
     H = (np.diag(2 * np.ones(q.size)) - np.diag(np.ones(q.size - 1), 1)
          - np.diag(np.ones(q.size - 1), -1)) / (h * lam) ** 2 + np.diag(V)
-    E, v = np.linalg.eigh(H)
-    psi = v[:, :3].T / np.abs(v[:, :3]).max(axis=0)[:, None]
-    # Every wavefunction starts upward at the left wall.
-    psi *= np.sign([p[np.argmax(np.abs(p) > 0.2)] for p in psi])[:, None]
-    return q, V, E[:3], psi
+    return q, V, np.linalg.eigvalsh(H)[:3]
 
 
 def _eq_pieces(ax, y, pieces, fontsize=LAB):
@@ -220,7 +216,7 @@ def _eq_pieces(ax, y, pieces, fontsize=LAB):
 def panel_a(ax):
     """A generic driven system, and the reservoir it couples to through A.
 
-    The system is a box with a well, its levels and wavefunctions in it, a picture
+    The system is a box with a well and its levels in it, a picture
     of any quantum system and not of one model. The bath is outside the
     box and is drawn only as what the method takes from it, J(omega). Over J,
     in the system's colour, the frequencies at which A acts: broad and with
@@ -249,26 +245,20 @@ def panel_a(ax):
     ax.text(0.1625, 0.17, r"$\hat H_S$", fontsize=LAB, ha="center", color=BLUE)
     ax.text(0.1625, 0.06, "system", fontsize=SMALL, ha="center", color=BLUE)
 
-    # H_S AS A PARTICLE IN A WELL: an anharmonic potential with its levels and
-    # wavefunctions, the textbook picture of a quantum system. Computed, not
+    # H_S AS A PARTICLE IN A WELL: an anharmonic potential with its levels,
+    # the textbook picture of a quantum system. Computed, not
     # sketched: a Morse potential whose first two excitation energies have the
     # ratio of the two blue peaks over J(omega) on the right, so the two blue
     # arrows are the transitions at those peaks.
-    q, V, E, psi = _well()
+    q, V, E = _well()
     px = lambda u: 0.052 + 0.222 * (u - q[0]) / (q[-1] - q[0])
     py = lambda e: 0.302 + 0.375 * e / V_TOP
     inside = V <= V_TOP
-    ax.fill_between(px(q[inside]), py(V[inside]), py(V_TOP), color=SKY, alpha=0.13, lw=0, zorder=2)
     for n in range(3):
         turn = q[V <= E[n]]
-        ax.plot(px(turn[[0, -1]]), [py(E[n])] * 2, lw=0.7, color=BLUE, alpha=0.75, zorder=3)
-        wave = E[n] + 0.42 * (E[1] - E[0]) * psi[n]
-        near = np.abs(psi[n]) > 0.07
-        near = slice(np.argmax(near), near.size - np.argmax(near[::-1]))
-        ax.fill_between(px(q[near]), py(E[n]), py(wave[near]), color=SKY, alpha=0.40, lw=0, zorder=3)
-        ax.plot(px(q[near]), py(wave[near]), lw=0.8, color=BLUE, zorder=4)
+        ax.plot(px(turn[[0, -1]]), [py(E[n])] * 2, lw=1.1, color=BLUE, zorder=3)
     ax.plot(px(q[inside]), py(V[inside]), lw=LW * 0.85, color=BLUE, zorder=5, solid_capstyle="round")
-    for xa, n in ((px(-0.10), 1), (px(0.24), 2)):
+    for xa, n in ((px(-0.12), 1), (px(0.26), 2)):
         ax.annotate("", xy=(xa, py(E[n])), xytext=(xa, py(E[0])),
                     arrowprops=dict(arrowstyle="<|-|>", lw=1.1, color=ARROW, mutation_scale=6,
                                     shrinkA=0, shrinkB=0), zorder=6)
