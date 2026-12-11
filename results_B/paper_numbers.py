@@ -112,6 +112,10 @@ for (pat, key, win, floor, _), lab in zip(fs.FIG4[2:], ("omega_-", "omega_+")):
     x, y, e, n = peak(pat, win, floor)
     show("fig:fdr", f"chi''/S of {key} at {lab}", f"{y:.4f} +- {e:.4f} ({n} seeds; w/2T = {x:.3f}, tanh {np.tanh(x):.4f})")
 
+x, y, e, n = peak(fs.FIG4[3][0], (0.6, 1.1), fs.GAP_FLOOR)   # sigma^x at omega_-, "not shown"
+show("sec:thermalization", "chi''/S of sigma^x, superradiant (N = 512, g = 1.2), at omega_-",
+     f"{y:.4f} +- {e:.4f} ({n} seeds; w/2T = {x:.3f}, tanh {np.tanh(x):.4f})")
+
 # --- bath on the cavity, superradiant phase -------------------------------------------
 for pat in ("t030_ucavs_s*", "t030_ucavs_dt0005_s*", "t030_ucavs_dt00025_s*"):
     x, y, e, n = peak(pat, fs.LOWER, fs.FLOOR)
