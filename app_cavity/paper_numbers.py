@@ -76,3 +76,28 @@ print(f"[app:cavity] run time per scan run: " + str({k: round(v, 1) for k, v in 
 from rabi import Rabi  # noqa: E402
 print(f"\n[app:cavity, fig:persp] g_c = {Rabi(N=1, w=1.0, Delta=PANEL['Delta'], g=1.0, kappa=1.0).g_crit:.2f} "
       f"(text 0.89); traj {N_TRAJ:.1e}; dt {DT}; ncut candidates {PANEL['ncut']}")
+
+
+# Fig. 6(b) is drawn from data/star_general/star_scan_general_k1.0_w0.4.json (figure_6.py);
+# the other star_general files are the (kappa, omega_z) scan behind the last sentence of App. B.
+import glob
+print("\n== Fig. 6(b) and the (kappa, omega_z) scan, data/star_general/ ==")
+def _cross(g, d):
+    """First coupling where d = (deviation) - (deviation without correction) turns positive, linear interpolation."""
+    for k in range(1, len(g)):
+        if d[k - 1] <= 0 < d[k]:
+            return g[k - 1] + (g[k] - g[k - 1]) * (-d[k - 1]) / (d[k] - d[k - 1])
+    return None
+for f in sorted(glob.glob(os.path.join(HERE, "data", "star_general", "star_scan_general_*.json"))):
+    rows = json.load(open(f))["engines"]
+    g = np.array([r["g"] for r in rows]); gc = g[0] / rows[0]["g_over_gc"]
+    P, S, B = (np.array([r[k][0] for r in rows]) for k in ("plain", "star", "star_identity"))
+    tag = os.path.basename(f)[18:-5]
+    cs, cb = _cross(g, S - P), _cross(g, B - P)
+    print(f"[app:cavity] {tag}: g_c = {gc:.3f}; trajectory part alone above uncorrected from "
+          f"{cs / gc:.2f} g_c; both parts above uncorrected "
+          + (f"from {cb / gc:.2f} g_c" if cb else f"nowhere up to {g.max() / gc:.2f} g_c (at g=0.2 all three are within noise)"))
+    if tag == "k1.0_w0.4":
+        print("   g     uncorrected  trajectory part  both parts")
+        for a, x, y, z in zip(g, P, S, B):
+            print(f"  {a:4.1f}   {x:.4f}       {y:.4f}           {z:.4f}")

@@ -13,8 +13,8 @@ This folder reproduces
   at N = 10⁸ and from the exact N → ∞ solution, and the fitted exponent ν against
   the bath exponent s (inset). It also covers the T = 2 ω_z case quoted in the text
   but not plotted.
-- The **Fig. 2 and Fig. 3 rows of Table I** (`tab:settings`) and the Fig. 2 and
-  Fig. 3 checks of **App. D** (`app:checks`), plus the noise-period rule of
+- The **Fig. 2 and Fig. 3 rows of Table II** (`tab:settings`) and the Fig. 2 and
+  Fig. 3 checks of **App. D 2** (`app:checks`), plus the noise-period rule of
   `app:integration`.
 
 ## Reproduce from the shipped data
@@ -25,7 +25,7 @@ Each command takes seconds on a CPU; no GPU is needed.
 ```bash
 PYTHONPATH=.:.. python figure_2.py           # figures/figure_2.pdf and .png
 PYTHONPATH=.:.. python figure_3.py           # figures/figure_3.pdf and .png
-PYTHONPATH=.:.. python paper_numbers.py      # numbers of Sec. III A, III B 1, Table I, App. D
+PYTHONPATH=.:.. python paper_numbers.py      # numbers of Sec. III A, III B 1, Table II, App. D
 PYTHONPATH=.:.. python dt_check.py --report  # time-step check of Fig. 2 (App. D)
 ```
 
@@ -74,11 +74,11 @@ test.
   both).
 
   These points were therefore rerun at dt = 0.01/ω_z and τ_mem = 1000/ω_z, as
-  stated in Table I. `figure_3.py` and `paper_numbers.py` use that rerun wherever it
+  stated in App. D 2. `figure_3.py` and `paper_numbers.py` use that rerun wherever it
   exists (`DEEP` in `figure_3.py`).
 - **Inset time step.** dt = 0.02 under-resolves the bath as s → 2: the slope at
   s = 2 is 0.85, 0.98 and 1.02 at dt = 0.02, 0.01 and 0.005, against the exact 1.04.
-  The inset therefore uses dt = 0.005/ω_z (Table I).
+  The inset therefore uses dt = 0.005/ω_z (App. D 2).
 - **Precision.** keldax ≥ 0.9 stores the memory history in single precision by
   default. The scripts here pass `mem_float32=False`, so runs are in double
   precision as stated in the paper.
@@ -96,6 +96,7 @@ test.
 | `dicke.py`, `dicke_run.py` | Dicke model with photon loss and the atomic bath, and the NM-TWA steady-state photon number (Fig. 3) |
 | `dicke_exact.py` | exact N → ∞ steady state of the linearized (Holstein–Primakoff) equations, a frequency integral with no trajectories |
 | `fig3_deep_point_check.py` | reruns the T = 2 ω_z, N = 10⁸, δ = 10⁻³ point with one setting changed (`--variant I`, `--list`) |
+| `sx_branch_check.py` | Sec. III A: above g_c the trajectories settle in two states of opposite σˣ (8000 trajectories, one GPU, 1 min; prints, saves nothing) |
 | `ccr_*.sbatch` | the cluster jobs that made the data (see below) |
 | `figures/` | `figure_2.pdf` and `figure_3.pdf` as included in the paper, and PNG copies |
 
@@ -128,13 +129,13 @@ Fig. 3 cases:
 
 | Files | Content | Made by | Read by | Paper use |
 |---|---|---|---|---|
-| `twax_c_g*.npy`, `twax_a_g*_idt.npy` | Fig. 2 NM-TWA curves, 1.2 × 10⁵ trajectories, dt = 0.01; panel (b) with both parts of the star-product correction (`_idt`). `twax_a_g0.6.npy` (trajectory part only) is the sample curve of Fig. 1(c), read by `../method/figure_1.py` | `figure_2.py --point I` (`ccr_fig2.sbatch`) | `figure_2.py`, `paper_numbers.py`, `dt_check.py` | Fig. 2, Sec. III A, Table I |
+| `twax_c_g*.npy`, `twax_a_g*_idt.npy` | Fig. 2 NM-TWA curves, 1.2 × 10⁵ trajectories, dt = 0.01; panel (b) with both parts of the star-product correction (`_idt`). `twax_a_g0.6.npy` (trajectory part only) is the sample curve of Fig. 1(c), read by `../method/figure_1.py` | `figure_2.py --point I` (`ccr_fig2.sbatch`) | `figure_2.py`, `paper_numbers.py`, `dt_check.py` | Fig. 2, Sec. III A, Table II |
 | `exact_{c,a}_g*.npy`, `exact_a_g*_idt.npy` (same curves) | Fig. 2 exact curves, photon cutoff converged to 10⁻⁴ | the same | the same | Fig. 2 |
 | `dtcheck_{c,a}_g*.npy`, `dtcheck_a_g*_idt.npy` | Fig. 2 curves at dt = 0.005 | `dt_check.py --point I` (`ccr_dtcheck.sbatch`) | `dt_check.py --report` | App. D, Fig. 2 time step |
 | `exact_{both_T0,both_T2,markov,no_loss}.npy`, `nu_window_of_s.npy`, `nu_of_s.npy` | exact lines, exact inset slopes (2 × 10⁻³ to 2 × 10⁻² window) and asymptotic slopes | `figure_3.py` (when missing) | `figure_3.py`, `paper_numbers.py` | Fig. 3, Sec. III B 1 |
-| `twa_<case>_N1e+08_d0?.npy` | NM-TWA at N = 10⁸, 400 trajectories, dt = 0.02, τ_mem = 300 | `figure_3.py --point I` (`ccr_fig3.sbatch`) | `figure_3.py`, `paper_numbers.py` | Fig. 3, Sec. III B 1, Table I |
-| `twa_{both_T0,both_T2,no_loss}_N1e+08_d0{6,7}_dt0.01_mem1000.npy` | the two smallest δ rerun at dt = 0.01, τ_mem = 1000, used in place of the above. `paper_numbers.py` prints both, with the exact value | `ccr_fig3_deep.sbatch` | `figure_3.py`, `paper_numbers.py` | Fig. 3, Table I caption |
-| `twa_inset_s*_d0?_dt0.005.npy` | inset points, 11 values of s × 4 δ, dt = 0.005 | `figure_3.py --inset-point I --dt 0.005` (`ccr_fig3_dt.sbatch`) | `figure_3.py`, `paper_numbers.py` | Fig. 3 inset, Table I caption |
+| `twa_<case>_N1e+08_d0?.npy` | NM-TWA at N = 10⁸, 400 trajectories, dt = 0.02, τ_mem = 300 | `figure_3.py --point I` (`ccr_fig3.sbatch`) | `figure_3.py`, `paper_numbers.py` | Fig. 3, Sec. III B 1, Table II |
+| `twa_{both_T0,both_T2,no_loss}_N1e+08_d0{6,7}_dt0.01_mem1000.npy` | the two smallest δ rerun at dt = 0.01, τ_mem = 1000, used in place of the above. `paper_numbers.py` prints both, with the exact value | `ccr_fig3_deep.sbatch` | `figure_3.py`, `paper_numbers.py` | Fig. 3, App. D 2 |
+| `twa_inset_s*_d0?_dt0.005.npy` | inset points, 11 values of s × 4 δ, dt = 0.005 | `figure_3.py --inset-point I --dt 0.005` (`ccr_fig3_dt.sbatch`) | `figure_3.py`, `paper_numbers.py` | Fig. 3 inset, App. D 2 |
 | `twa_inset_s*_d0?.npy`, `twa_inset_s*_d0?_dt0.01.npy` | the same at dt = 0.02 and 0.01 | `ccr_fig3_inset.sbatch`, `ccr_fig3_dt.sbatch` | `paper_numbers.py` | App. D: choice of the inset time step |
 | `twa_<case>_N1e+08_d0?_dt0.01.npy` | the main-panel points at dt = 0.01, same τ_mem (26 points) | `ccr_fig3_main_dt.sbatch` | `paper_numbers.py` | App. D: halving dt moves them by ≤ 0.4 standard errors |
 | `deepcheck_both_T2_N1e+08_d07_*.npy` | the T = 2, δ = 10⁻³ point with τ_mem = 1000, 3000 (with 3 × 10⁵ nodes), 3 × 10⁵ nodes, or a run of 30/δ | `fig3_deep_point_check.py --variant I` (`ccr_fig3_deepcheck.sbatch`) | `paper_numbers.py` | App. D: the memory cutoff must grow as δ → 0 |

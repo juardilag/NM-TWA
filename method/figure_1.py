@@ -5,15 +5,15 @@ input is a microscopic reservoir rather than a Lindblad master equation.
 
 WHAT EACH PANEL HAS TO CARRY, and why it is drawn and not written:
 
-  (a) a generic driven system (H_S drawn as its spectrum of levels and bands in the
-      box; nothing of the bath inside it) coupled through A to a bath drawn
+  (a) a generic driven system (H_S drawn as a well with its levels and wavefunctions in
+      the box; nothing of the bath inside it) coupled through A to a bath drawn
       as its J(omega): an Ohmic background with a resonance. Over J, in blue,
       the frequencies at which A acts, broad and with two peaks; the bullets
       are the values of J at their centres, all the Lindblad limit uses.
   (b) the Langevin equation with the force written out, noise in the noise
       colour and the memory integral in the memory colour, and the two bath
       functions computed from the J of (a): Sigma^R(tau) = i int J e^{-i w tau}
-      and the noise correlation, real parts solid, imaginary parts dashed.
+      and the noise correlation, real parts only, noise first as in the force.
       Sigma^R(0+) = i int J is imaginary and nonzero (J. Marino, 2026-12-09);
       no memory cutoff is drawn.
   (c) the ensemble: initial conditions sampled from rho_W(t=0) projected onto two of the
@@ -163,6 +163,31 @@ def _spec_A(w):
     return sum(h * np.exp(-0.5 * ((w - c) / s) ** 2) for c, s, h in A_PEAKS)
 
 
+V_TOP = 0.70                             # top of the drawn well, in units of its depth
+ARROW = "#2E9BE0"                        # the transitions, darker than the SKY of the wavefunctions
+
+
+def _well():
+    """Morse potential (depth 1): grid, V, lowest levels and wavefunctions.
+
+    With anharmonicity x, E_n - E_0 is proportional to n [1 - x (n + 1)]; x is fixed by
+    the ratio of the two frequencies of A_PEAKS.
+    """
+    r = A_PEAKS[1][0] / A_PEAKS[0][0]
+    xe = (2 - r) / (6 - 2 * r)
+    lam = 1 / (2 * xe)                   # sqrt(2 m D)/(a hbar)
+    q = np.linspace(-0.62, 1.75, 900)
+    V = (1 - np.exp(-q)) ** 2
+    h = q[1] - q[0]
+    H = (np.diag(2 * np.ones(q.size)) - np.diag(np.ones(q.size - 1), 1)
+         - np.diag(np.ones(q.size - 1), -1)) / (h * lam) ** 2 + np.diag(V)
+    E, v = np.linalg.eigh(H)
+    psi = v[:, :3].T / np.abs(v[:, :3]).max(axis=0)[:, None]
+    # Every wavefunction starts upward at the left wall.
+    psi *= np.sign([p[np.argmax(np.abs(p) > 0.2)] for p in psi])[:, None]
+    return q, V, E[:3], psi
+
+
 def _eq_pieces(ax, y, pieces, fontsize=LAB):
     """Draw one centred line of LaTeX made of differently coloured pieces.
 
@@ -195,8 +220,8 @@ def _eq_pieces(ax, y, pieces, fontsize=LAB):
 def panel_a(ax):
     """A generic driven system, and the reservoir it couples to through A.
 
-    The system is a box with interacting spins AND a bosonic mode in it: the
-    method treats any phase-space system, not a cavity. The bath is outside the
+    The system is a box with a well, its levels and wavefunctions in it, a picture
+    of any quantum system and not of one model. The bath is outside the
     box and is drawn only as what the method takes from it, J(omega). Over J,
     in the system's colour, the frequencies at which A acts: broad and with
     several peaks, so that J varies across them.
@@ -224,28 +249,29 @@ def panel_a(ax):
     ax.text(0.1625, 0.17, r"$\hat H_S$", fontsize=LAB, ha="center", color=BLUE)
     ax.text(0.1625, 0.06, "system", fontsize=SMALL, ha="center", color=BLUE)
 
-    # H_S AS ITS SPECTRUM. Any system Hamiltonian has one, so this commits to
-    # no model: a ground level and two bands of closely spaced many-body
-    # levels. The two blue arrows are transitions A drives; their energies are
-    # the two blue peaks over J(omega) on the right, at the same ratio.
-    x0l, x1l = 0.080, 0.250
-    yg = 0.335
-    ax.plot([x0l, x1l], [yg, yg], lw=1.3, color=BLUE, zorder=4)
-    bands = []
-    # Uneven spacings inside each band, so the levels read as a many-body
-    # manifold rather than as a ladder.
-    for yc_b, offs in ((0.470, (-0.022, -0.006, 0.006, 0.024)),
-                       (0.590, (-0.036, -0.018, -0.004, 0.014, 0.034))):
-        ys_b = yc_b + np.array(offs)
-        for yl in ys_b:
-            ax.plot([x0l, x1l], [yl, yl], lw=0.7, color=BLUE, alpha=0.85,
-                    zorder=4)
-        bands.append(yc_b)
-    for xa, yb in ((0.115, bands[0]), (0.205, bands[1])):
-        ax.annotate("", xy=(xa, yb), xytext=(xa, yg),
-                    arrowprops=dict(arrowstyle="<|-|>", lw=1.0, color=SKY,
-                                    mutation_scale=6, shrinkA=0, shrinkB=0),
-                    zorder=5)
+    # H_S AS A PARTICLE IN A WELL: an anharmonic potential with its levels and
+    # wavefunctions, the textbook picture of a quantum system. Computed, not
+    # sketched: a Morse potential whose first two excitation energies have the
+    # ratio of the two blue peaks over J(omega) on the right, so the two blue
+    # arrows are the transitions at those peaks.
+    q, V, E, psi = _well()
+    px = lambda u: 0.052 + 0.222 * (u - q[0]) / (q[-1] - q[0])
+    py = lambda e: 0.302 + 0.375 * e / V_TOP
+    inside = V <= V_TOP
+    ax.fill_between(px(q[inside]), py(V[inside]), py(V_TOP), color=SKY, alpha=0.13, lw=0, zorder=2)
+    for n in range(3):
+        turn = q[V <= E[n]]
+        ax.plot(px(turn[[0, -1]]), [py(E[n])] * 2, lw=0.7, color=BLUE, alpha=0.75, zorder=3)
+        wave = E[n] + 0.42 * (E[1] - E[0]) * psi[n]
+        near = np.abs(psi[n]) > 0.07
+        near = slice(np.argmax(near), near.size - np.argmax(near[::-1]))
+        ax.fill_between(px(q[near]), py(E[n]), py(wave[near]), color=SKY, alpha=0.40, lw=0, zorder=3)
+        ax.plot(px(q[near]), py(wave[near]), lw=0.8, color=BLUE, zorder=4)
+    ax.plot(px(q[inside]), py(V[inside]), lw=LW * 0.85, color=BLUE, zorder=5, solid_capstyle="round")
+    for xa, n in ((px(-0.10), 1), (px(0.24), 2)):
+        ax.annotate("", xy=(xa, py(E[n])), xytext=(xa, py(E[0])),
+                    arrowprops=dict(arrowstyle="<|-|>", lw=1.1, color=ARROW, mutation_scale=6,
+                                    shrinkA=0, shrinkB=0), zorder=6)
 
     # The coupling to the reservoir, drawn as the operator it is.
     ax.annotate("", xy=(0.445, 0.495), xytext=(0.290, 0.495),
@@ -274,9 +300,9 @@ def panel_a(ax):
     ax.text(0.71, 0.06, "spectral density", fontsize=SMALL, ha="center",
             color=TEAL)
     XA = 0.80
-    axi.text(XA, 0.5 * J_of(XA) / jmax, r"$\hat A$", fontsize=LAB, color=BLUE,
+    axi.text(XA, 0.36 * J_of(XA) / jmax, r"$\hat A$", fontsize=LAB, color=BLUE,
              ha="center", va="center")
-    LX, LY = 0.33, 0.95
+    LX, LY = 0.33, 1.10
     axi.text(LX, LY, "Lindblad", fontsize=SMALL, color=GREY, ha="center",
              va="center")
     for c, xe in zip((A_PEAKS[0][0], A_PEAKS[1][0]), (0.27, 0.43)):
@@ -307,8 +333,9 @@ def panel_b(ax):
     # BOTH FUNCTIONS OF THE TIME LAG, computed from the J(omega) of panel (a):
     #   Sigma^R(tau)            = i int J e^{-i w tau}             (Eq. sigmaR_main)
     #   xi(tau) xi^*(0) average = 1/2 int J coth(w/2T) e^{-i w tau} (Eq. sigmaK_main)
-    # Real parts solid, imaginary parts dashed. Sigma^R(0+) = i int J is
-    # imaginary and nonzero; its real part starts at zero.
+    # Only the real parts are drawn (author, 2026-12-11): they are all that enters
+    # for a Hermitian A. Sigma^R(0+) = i int J is imaginary, so the real part of the
+    # kernel starts at zero. The noise comes first, as in the force above.
     wq = np.linspace(1e-6, 40 * WC, 400001)
     Jq = J_of(wq)
     # Up to where both functions have settled: further out is flat line.
@@ -319,34 +346,31 @@ def panel_b(ax):
     NK = np.trapezoid(Jc * C, wq, axis=1) - 1j * np.trapezoid(Jc * S, wq, axis=1)
     x = tau / tau[-1]
 
-    SR, NK = SR / np.abs(SR).max(), NK / np.abs(NK).max()
+    SR, NK = SR.real / np.abs(SR.real).max(), NK.real / np.abs(NK.real).max()
     # ONE y-range for both, fitted to the data of both, so neither panel has
     # blank space and their amplitudes compare.
-    lo = min(SR.real.min(), SR.imag.min(), NK.real.min(), NK.imag.min())
+    lo = min(SR.min(), NK.min())
     YLIM = (lo - 0.10, 1.08)
 
     def mini(rect, f, col):
         axi = _mini(ax, rect)
-        f = f / np.abs(f).max()
         axi.axhline(0, lw=0.5, color="0.8", zorder=1)
-        axi.plot(x, f.real, lw=LW, color=col, zorder=3)
-        axi.plot(x, f.imag, lw=LW * 0.75, ls=(0, (3, 1.6)), color=col,
-                 zorder=3)
+        axi.plot(x, f, lw=LW, color=col, zorder=3)
         axi.set_xlim(0, 1)
         axi.set_ylim(*YLIM)
         axi.text(1.0, -0.04, r"$\tau$", fontsize=LAB, ha="right", va="top",
                  transform=axi.transAxes)
         return axi
 
-    axi = mini([0.07, 0.29, 0.37, 0.37], SR, PURPLE)
-    ax.text(0.255, 0.17, r"$\Sigma^{R}(\tau)$", fontsize=LAB, ha="center",
+    mini([0.57, 0.29, 0.37, 0.37], SR, PURPLE)
+    ax.text(0.755, 0.17, r"$\Sigma^{R}(\tau)$", fontsize=LAB, ha="center",
             color=PURPLE)
-    ax.text(0.255, 0.06, "memory", fontsize=SMALL, ha="center", color=PURPLE)
+    ax.text(0.755, 0.06, "memory", fontsize=SMALL, ha="center", color=PURPLE)
 
-    mini([0.57, 0.29, 0.37, 0.37], NK, TEAL)
-    ax.text(0.755, 0.17, r"$\overline{\xi(\tau)\,\xi^*(0)}$", fontsize=LAB,
+    mini([0.07, 0.29, 0.37, 0.37], NK, TEAL)
+    ax.text(0.255, 0.17, r"$\overline{\xi(\tau)\,\xi^*(0)}$", fontsize=LAB,
             ha="center", color=TEAL)
-    ax.text(0.755, 0.06, "noise", fontsize=SMALL, ha="center", color=TEAL)
+    ax.text(0.255, 0.06, "noise", fontsize=SMALL, ha="center", color=TEAL)
 
 
 def panel_c(ax):

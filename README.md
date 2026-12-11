@@ -3,7 +3,7 @@
 Code, data and figures of the paper *Solving non-Markovian open quantum dynamics with
 phase space methods*, arXiv:XXXX.XXXXX.
 
-We introduce a non-Markovian truncated Wigner approximation (NM-TWA), a five-step
+We introduce a non-Markovian truncated Wigner approximation (NM-TWA), a four-step
 recipe in which a bath in a Gaussian state, with a coupling linear in its operators, is
 integrated out exactly and only the system is treated semiclassically, so that each
 trajectory obeys a generalized Langevin equation with a memory kernel and a colored
@@ -13,7 +13,7 @@ tested the polaritons obey the quantum fluctuation–dissipation relation unless
 bath damps them only weakly. For a Lipkin–Meshkov–Glick (LMG) model driven across its
 critical point, NM-TWA needs no Floquet basis and follows a numerically exact solution
 (hierarchical equations of motion), with an error that shrinks for larger numbers of
-spins, also where the solution of the Redfield equation grows. Since the trajectories
+spins, also where the Redfield equation is unstable. Since the trajectories
 are independent and their cost grows at most about linearly with the number of atoms,
 NM-TWA runs efficiently on graphics processing units (GPUs).
 
@@ -29,10 +29,11 @@ in parentheses.
 | [`results_A/`](results_A/) | Fig. 2 (`fig:rabi`), Sec. III A (`sec:dicke_cavity`); Fig. 3 (`fig:exponents`), Sec. III B 1; their paragraphs of App. D 2 (`app:checks`) and rows of Table II (`tab:settings`) |
 | [`results_B/`](results_B/) | Fig. 4 (`fig:fdr`), Sec. III B 2 (`sec:thermalization`); its paragraph of App. D 2 and row of Table II |
 | [`results_C/`](results_C/) | Fig. 5 (`fig:methods`), Sec. III C; App. C (`app:lmg`) with Fig. 7 (`fig:lmgsub`) and Table I (`tab:lmg`); its paragraph of App. D 2 and row of Table II |
-| [`app_cavity/`](app_cavity/) | Fig. 6 (`fig:persp`), App. B (`app:cavity`) |
+| [`app_spin/`](app_spin/) | the lowering-operator statement of App. A 3 (`app:spin`), not shown in the paper |
+| [`app_cavity/`](app_cavity/) | Fig. 6 (`fig:persp`), App. B (`app:cavity`); the batch-size check of App. D 2 |
 | [`app_performance/`](app_performance/) | Fig. 8 (`fig:cost`), App. D 3 (`app:cost`) |
 
-App. A is a derivation and has no other code. Values that support a statement of the
+The rest of App. A is a derivation and has no code. Values that support a statement of the
 paper without being quoted in it are printed by the folder's `paper_numbers.py` and
 listed in its README.
 
@@ -87,10 +88,13 @@ for d in results_A results_B results_C app_cavity app_performance; do
   (cd $d && PYTHONPATH=.:.. python paper_numbers.py)
 done
 (cd results_A && PYTHONPATH=.:.. python dt_check.py --report)
+(cd app_cavity && PYTHONPATH=.:.. python batch_check.py --report)
+(cd app_spin && PYTHONPATH=.:.. python lowering.py --report)
 ```
 
 The first loop overwrites `figures/figure_*.pdf` (and some `.png`) in place; the
-regenerated figures are identical to the shipped ones. The second prints, folder by
+regenerated figures are identical to the shipped ones (up to sub-pixel text placement
+with other matplotlib versions). The second prints, folder by
 folder, the numbers the paper quotes, each labelled with the paper item (LaTeX label)
 it supports.
 

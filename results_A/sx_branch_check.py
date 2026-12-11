@@ -1,6 +1,6 @@
 """Check behind the Sec. III A sentence on <sigma^x> above g_c (Fig. 2(a), N = 30, g = 2):
 trajectories settle at |sigma^x| ~ 0.83 on both branches (57%/43%), mean ~0.12 (exact 0.116).
-Run: PYTHONPATH=~/keldax-lib/src python sx_branch_check.py (8000 trajectories, local GPU, ~1 min)."""
+Run from this folder: PYTHONPATH=.:.. python sx_branch_check.py (8000 trajectories, local GPU, ~1 min)."""
 import sys, jax, jax.numpy as jnp, numpy as np
 import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rabi, rabi_run

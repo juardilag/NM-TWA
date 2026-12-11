@@ -73,6 +73,12 @@ p("app:lmg", "drive frequencies computed at both N = 32 and 64", str(len(com)))
 for n, h, t in ((32, h32, t32), (64, h64, t64)):
     e = 100 * np.abs([(t[w][0] - h[w][0]) / h[w][0] for w in com])
     p("app:lmg", f"N={n}: median, largest |relative difference|, %", f"{np.median(e):.1f}, {e.max():.1f}")
+wmax = max(com, key=lambda w: h64[w][0])
+below = [w for w in com if w < wmax]
+for n, h, t in ((32, h32, t32), (64, h64, t64)):
+    e = 100 * np.abs([(t[w][0] - h[w][0]) / h[w][0] for w in below])
+    p("Sec. III C", f"N={n}, below the HEOM maximum (Omega < {wmax:g}U, {len(below)} freq.): median, largest %",
+      f"{np.median(e):.1f}, {e.max():.1f}")
 m32, m64 = values("margin", 1.0, "", 32), values("margin", 1.0)
 c = sorted(set(m32) & set(m64))
 g64 = [w for w in c if m64[w][1] > 1e-3]
