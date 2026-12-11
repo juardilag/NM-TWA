@@ -2,8 +2,8 @@
 
 This folder reproduces Fig. 4 (`fig:fdr`), the ratio χ''_O/S_O of the absorptive part of
 the response to the fluctuation spectrum in the Dicke model with a sub-Ohmic bath, and
-the numbers of Sec. III B 2 (`sec:thermalization`) and of the Fig. 4 paragraphs of
-App. D (`app:checks`): the time step, memory cutoff, N and pulse checks, the waiting
+the numbers of Sec. III B 2 (`sec:thermalization`) and of the Fig. 4 settings in
+App. D (`app:checks`). It also holds further checks: time step, memory cutoff, N and pulse, waiting
 times and initial states at the lower polariton, the classical-noise and linearized
 runs, the temperature scan, the bath on the cavity, and the drift of the
 superradiant order parameter.
@@ -18,7 +18,10 @@ PYTHONPATH=.:.. python paper_numbers.py   # numbers of Sec. III B 2 and of App. 
 ```
 
 Each line of `paper_numbers.py` starts with the label of the part of `main.tex` it
-supports (`sec:thermalization`, `eq:gap`, `fig:fdr`, `app:checks`, `tab:settings`).
+supports (`sec:thermalization`, `fig:fdr`, `app:checks`, `tab:settings`). The paper uses the
+`f6_*` files. The N = 128 runs (superradiant phase at g = 2 ω₀, temperature scan, waiting times,
+classical noise, linearized equations, bath on the cavity) are further checks that the paper
+does not quote.
 
 ## Files
 
@@ -65,10 +68,10 @@ FN = `paper_numbers.py`, F4 = `figure_4.py`.
 | `t030_uspcn_*`, `t030_uspnn_*` | atomic bath, a_x and σ^x, normal phase, t_w = 1200 | `--where spin --probe {cavity,sx} --phase normal --N 128 --temp 0.30 --omega-c 2 --eps {0.2,0.5} --t-p 1200 --window 500 --tau-max 400 --w-max 3` | FN | checks at N = 128 |
 | `t030_uspcs_tp4800_*` | atomic bath, a_x, superradiant, t_w = 4800 | `--where spin --probe cavity --phase superradiant --N 128 --temp 0.30 --omega-c 2 --eps 0.2 --w-max 3 --tau-max 400 --window 500 --t-p 4800` | FN | excess at the lower polariton |
 | `t030_uspcs_tp{19200,38400}_*` | the same after t_w = 19200 and 38400 | as above with `--t-p TP` | FN | eightfold waiting time |
-| `tsw_T030_tp4800_*` | atomic bath, σ^x, superradiant, t_w = 4800 | `--where spin --probe sx --phase superradiant --temp 0.30 --omega-c 2 --N 128 --eps 0.5 --window 500 --tau-max 80 --d-tau 0.2 --w-max 8 --t-p 4800` | FN | Eq. (gap) |
+| `tsw_T030_tp4800_*` | atomic bath, σ^x, superradiant, t_w = 4800 | `--where spin --probe sx --phase superradiant --temp 0.30 --omega-c 2 --N 128 --eps 0.5 --window 500 --tau-max 80 --d-tau 0.2 --w-max 8 --t-p 4800` | FN | σ^x at ω₊, g = 2 |
 | `tsw_T{120,0849,0424,0212,015}_tp4800_*`, `nscan_N128_*` | the same at T = 1.2, 0.8485, 0.4243, 0.2121, 0.15 and 0.6 ω₀ | as `tsw_T030` with `--temp T`; the three intermediate T by `ccr_tsweep.sbatch`. `nscan_N128` has 4000 trajectories per seed | FN | temperature scan, ω₊/2T = 1.8–14.4 |
-| `c030_{base,dt0005,mem150,N256}_*` | the Eq. (gap) cell rerun with the current library, and with dt = 0.005, τ_mem = 150, N = 256 | `ccr_conv030.sbatch` (tasks 0–15) | FN | dt, τ_mem and N checks |
-| `tsw_T030_tp4800_eps025_*` | the Eq. (gap) cell with the pulse strength halved to 0.25 | `ccr_converge.sbatch` (tasks 4–7) | FN | pulse check |
+| `c030_{base,dt0005,mem150,N256}_*` | the σ^x at ω₊, g = 2 cell rerun with the current library, and with dt = 0.005, τ_mem = 150, N = 256 | `ccr_conv030.sbatch` (tasks 0–15) | FN | dt, τ_mem and N checks |
+| `tsw_T030_tp4800_eps025_*` | the σ^x at ω₊, g = 2 cell with the pulse strength halved to 0.25 | `ccr_converge.sbatch` (tasks 4–7) | FN | pulse check |
 | `d_mf_*`, `d_mf_tp19200_*`, `d2_mf_tp38400_*` | a_x, superradiant, started at the mean-field minimum (`--mf-start`), t_w = 4800, 19200, 38400. `d2_mf_tp38400` has only two seeds (s202, s303) | `ccr_diag.sbatch`, `ccr_diag2.sbatch` | FN | second initial state |
 | `leak_cl_*`, `d2_cl_tp{19200,38400}_*` | a_x, superradiant, classical noise (`--classical`), t_w = 4800, 19200, 38400 | `ccr_leak.sbatch`, `ccr_diag2.sbatch` | FN | classical noise |
 | `f3_lin_tp4800_*` | a_x, superradiant, equations linearized about the mean-field state (`--linear --mf-start`) | `ccr_fdr3.sbatch` | FN | linearized equations |

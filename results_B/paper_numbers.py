@@ -3,7 +3,9 @@ Fig. 4 paragraphs of App. D (app:checks, tab:settings), from data/.
 
 Run:  PYTHONPATH=.:.. python paper_numbers.py
 
-Each line starts with the label of the part of main.tex it supports.
+Each line starts with the label of the part of main.tex it supports. Only the fig:fdr,
+tab:settings, g_c and normal-phase lines back the final text; the g = 2, temperature-scan,
+waiting-time and cavity-bath lines are further checks at N = 128 that the paper does not quote.
 """
 import os
 
@@ -34,7 +36,7 @@ def lower(pattern):
 x_gap, y_gap, e_gap, n = peak(fs.GAPPAT)
 show("sec:thermalization", "omega_+/2T, and classical/quantum prediction there",
      f"{x_gap:.2f}, {x_gap / np.tanh(x_gap):.2f}")
-show("eq:gap", "chi''/S of sigma^x at omega_+", f"{y_gap:.4f} +- {e_gap:.4f} ({n} seeds)")
+show("g = 2 check", "chi''/S of sigma^x at omega_+", f"{y_gap:.4f} +- {e_gap:.4f} ({n} seeds)")
 
 
 # --- critical couplings with the static part of the cut kernel ----------------------
@@ -82,14 +84,14 @@ show("sec:thermalization, app:checks", "T scan: omega_+/2T range, max |ratio - t
 
 # --- sigma^x at omega_+: time step, memory cutoff, N, pulse strength ------------------
 _, yb, eb, _ = peak("c030_base_s*")
-show("app:checks", "rerun of the eq:gap cell with the current library (baseline of the shifts)",
+show("app:checks", "rerun of the g = 2 sigma^x cell with the current library (baseline of the shifts)",
      f"{yb:.4f} +- {eb:.4f}")
 for pat, lab in (("c030_dt0005_s*", "dt 0.01 -> 0.005"), ("c030_mem150_s*", "tau_mem 60 -> 150"),
                  ("c030_N256_s*", "N 128 -> 256")):
     _, yk, ek, _ = peak(pat)
     show("app:checks", f"shift of the ratio, {lab}", f"{yk - yb:+.4f} +- {np.hypot(eb, ek):.4f}")
 _, yk, ek, _ = peak("tsw_T030_tp4800_eps025_s*")
-show("app:checks", "shift of the ratio, pulse strength 0.5 -> 0.25 (against the eq:gap cell)",
+show("app:checks", "shift of the ratio, pulse strength 0.5 -> 0.25 (against the g = 2 sigma^x cell)",
      f"{yk - y_gap:+.4f} +- {np.hypot(e_gap, ek):.4f}")
 
 # --- lower polariton of the superradiant phase, a_x, atomic bath ----------------------
