@@ -27,7 +27,7 @@ import os
 
 import jax.numpy as jnp
 import numpy as np
-from keldax import reduce as red
+from twax import reduce as red
 
 import dicke_fdr as m
 import run
@@ -46,12 +46,13 @@ BAND = (2 * T * 0.3, 2.0)        # normal-phase window, omega = 0.18 - 2 omega_0
 GAP = (3.4, 5.2)                 # window around omega_+ (sigma^x, superradiant)
 LOWER = (0.8, 2.6)               # window around omega_- (a_x, superradiant), at_peak reads
 
-# Fig. 4: atomic bath. (pattern, key, omega window of the ratio, floor, ref_lo)
+# Fig. 4: atomic bath, N = 512, normal phase g = 0.4 and superradiant g = 1.2 (mean-field
+# start). (pattern, key, omega window of the ratio, floor, ref_lo)
 FIG4 = (
-    (PRE + "uspcn_s*",        r"$a_x$, normal",             BAND,       FLOOR,     0.1),
-    (PRE + "uspnn_s*",        r"$\sigma^x$, normal",        BAND,       FLOOR,     0.1),
-    (PRE + "uspcs_tp4800_s*", r"$a_x$, superradiant",       (0.6, 2.0), GAP_FLOOR, None),
-    (GAPPAT,                  r"$\sigma^x$, superradiant",  GAP,        GAP_FLOOR, None),
+    ("f6_ax_n_N512_s*",      r"$a_x$, normal",            BAND,       FLOOR,     0.1),
+    ("f6_sx_n_N512_s*",      r"$\sigma^x$, normal",       BAND,       FLOOR,     0.1),
+    ("f6_ax_s_g1.2_N512_s*", r"$a_x$, superradiant",      (0.6, 1.4), GAP_FLOOR, None),
+    ("f6_sx_s_g1.2_N512_s*", r"$\sigma^x$, superradiant", (1.6, 3.4), GAP_FLOOR, None),
 )
 # Bath on the cavity (App. D): normal phase a_x and sigma^x, superradiant a_x.
 CAVITY = (

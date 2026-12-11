@@ -77,7 +77,7 @@ OBS = "sz"
 # Trajectories: the accuracy the cost buys. Reported with the times.
 N_TRAJ = int(os.environ.get("BENCH_NTRAJ", 20_000))
 BATCH = int(os.environ.get("BENCH_BATCH", N_TRAJ))
-# The twa arm in CALLS separate calls of N_TRAJ/CALLS: keldax batches the integration but
+# The twa arm in CALLS separate calls of N_TRAJ/CALLS: twax batches the integration but
 # draws all initial states at once, 19.7 GB for 1e5 trajectories of 8192 separate spins.
 CALLS = int(os.environ.get("BENCH_CALLS", 1))
 REPEATS = 3

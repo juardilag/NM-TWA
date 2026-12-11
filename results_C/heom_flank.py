@@ -4,8 +4,8 @@ Used for the paper (through `delta_scan.heom`): `bath_terms(case, n_terms)`, whi
 computes C(tau) = int dw J(w) [coth(w/2T) cos(w tau) - i sin(w tau)] for the Ohmic
 J(w) = alpha w e^{-w/omega_c}, with alpha fixed by pi J(omega_0) = GAMMA at the
 case's Delta (0.5, giving alpha = gamma = 0.026), fits it by `n_terms` complex
-exponentials (`keldax.heom.fit_exponentials`) and returns the hierarchy terms and
-the relative fit error. `keldax.heom.make_solver` uses H_int = A (x) sum_k g_k
+exponentials (`twax.heom.fit_exponentials`) and returns the hierarchy terms and
+the relative fit error. `twax.heom.make_solver` uses H_int = A (x) sum_k g_k
 (b_k + b_k^dag) with J = sum g_k^2 delta, the paper's convention for a Hermitian A.
 `run` and `smoke` are from an earlier version of Sec. III C (drive without static
 field); their data are not shipped.
@@ -27,7 +27,7 @@ CONTROLS = (1.00, 2.00, 2.50)            # NM-TWA and Redfield agree here: valid
 def bath_terms(case, n_terms, omega_max=None, tau_max=12.0, dtau=0.01):
     """Exponential fit of C(tau) for the LMG bath; returns (c, ct, nu), fit error."""
     import lmg
-    from keldax import heom
+    from twax import heom
     from make_final import GAMMA
     w0, wc = case.omega_0, case.omega_c
     alpha = GAMMA / (np.pi * w0 * np.exp(-w0 / wc))
@@ -42,7 +42,7 @@ def run(N, n_terms, L, dt, omegas, t_max=800.0, late=0.2, snap_time=1.0, closed=
         series=False, tag="", obs=None):
     import exact
     import lmg
-    from keldax import heom
+    from twax import heom
     from make_final import OMEGA_C
     case = lmg.Case(N=N, Delta=0.5, T=0.4, omega_c=OMEGA_C)
     (c, ct, nu), err = bath_terms(case, n_terms)

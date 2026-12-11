@@ -58,7 +58,7 @@ def store(stem, array):
 
 
 def compute():
-    """Missing curves only: three keldax engines and a converged qutip reference per g."""
+    """Missing curves only: three twax engines and a converged qutip reference per g."""
     import jax
     from rabi import Rabi
     from run import sigma_of_t

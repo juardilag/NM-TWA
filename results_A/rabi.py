@@ -16,11 +16,11 @@ and the field the spins feel, ``B^x = 2 g_N Re a``, becomes
     B^x(t) = xi(t) - INT_0^t Sigma^R(t - s) S^x_tot(s) ds
     Sigma^R(tau) = 2 g_N^2 e^{-kappa tau} sin(w tau)
 
-which is `keldax.solve`'s bath term verbatim (Eqs. (eq:elim), (eq:cavkernel) of
+which is `twax.solve`'s bath term verbatim (Eqs. (eq:elim), (eq:cavkernel) of
 the paper). The state loses the cavity entirely; the memory kernel *is* the
 eliminated mode.
 
-**Why this bath needs `keldax.Bath`'s explicit (kernel, noise_spectrum) pair.** The
+**Why this bath needs `twax.Bath`'s explicit (kernel, noise_spectrum) pair.** The
 noise left behind is stationary,
 
     C(tau) = g_N^2 e^{-kappa tau} cos(w tau),
@@ -50,8 +50,8 @@ from dataclasses import dataclass
 import jax
 import jax.numpy as jnp
 
-import keldax
-from keldax import REAL
+import twax
+from twax import REAL
 
 
 @dataclass(frozen=True)
@@ -92,7 +92,7 @@ class Rabi:
         return Rabi(**{**self.__dict__, **kw})
 
 
-def eliminated_bath(model: Rabi, star: bool = False) -> keldax.Bath:
+def eliminated_bath(model: Rabi, star: bool = False) -> twax.Bath:
     r"""The cavity, integrated out: a memory kernel on ``S^x_tot``.
 
     Built from the explicit ``(kernel, noise_spectrum)`` pair rather than a
@@ -134,8 +134,8 @@ def eliminated_bath(model: Rabi, star: bool = False) -> keldax.Bath:
         return gN2 * (k / ((x - w) ** 2 + k**2) + k / ((x + w) ** 2 + k**2))
 
     field = (0.0, 0.0, model.Delta) if star else None
-    return keldax.Bath(
-        keldax.bath.spin("x", "spin", collective=True, field=field),
+    return twax.Bath(
+        twax.bath.spin("x", "spin", collective=True, field=field),
         T=0.0,
         rwa=False,                      # real A = S^x_tot, real noise
         kernel=kernel,
@@ -190,9 +190,9 @@ def initial_state(key, model: Rabi, n_traj: int):
     k_spin, _ = jax.random.split(key)
     direction = jnp.tile(jnp.array([1.0, 0.0, 0.0], dtype=REAL), (model.N, 1))
     if model.N == 1:
-        spin = keldax.spin_discrete(k_spin, n_traj, direction, units="spin")
+        spin = twax.spin_discrete(k_spin, n_traj, direction, units="spin")
     else:
-        spin = keldax.spin_continuous(k_spin, n_traj, direction, spin=0.5)
+        spin = twax.spin_continuous(k_spin, n_traj, direction, spin=0.5)
     return {"spin": spin}
 
 

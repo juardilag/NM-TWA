@@ -33,7 +33,7 @@ is only legible if everything else is provably identical.
 
 The kick lives in the drift
 ---------------------------
-``keldax.reduce.response`` differences two runs; the perturbation itself is the
+``twax.reduce.response`` differences two runs; the perturbation itself is the
 model's business. It cannot be applied by restarting from the state at ``t_p``,
 because the memory convolution needs the history *before* ``t_p`` -- a restart
 would silently measure the response of a system whose bath switched on at the
@@ -78,7 +78,7 @@ Two things remove the problem rather than estimating around it.
 The bath's ``scale = 1/sqrt(N)`` on the spin coupling is what makes that ``N``
 sweep mean something: it holds the damping of the *intensive* spin fixed as ``N``
 grows, the same way ``g/sqrt(N)`` holds the cavity coupling fixed. It rescales
-the kernel and the noise together (`keldax.bath.spin`'s ``scale``), so it cannot break
+the kernel and the noise together (`twax.bath.spin`'s ``scale``), so it cannot break
 the very relation being measured -- unlike an ad-hoc rescaling of the noise
 alone.
 """
@@ -90,8 +90,8 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-import keldax
-from keldax import REAL
+import twax
+from twax import REAL
 
 # Pulse width in integrator steps. See the module docstring: the area is exactly
 # `epsilon` for any value, and 5 steps = 0.1 time units is short against w_0 = 1.
@@ -189,7 +189,7 @@ class Case:
     mf_start: bool = False
     # TEST (2026-11-11). Star-product correction of the bath memory for the collective
     # spin, per atom at the mean-field point: each spin-1/2 drops its own memory along
-    # its coupling axis (keldax.bath.spin field= overlap, precession about the
+    # its coupling axis (twax.bath.spin field= overlap, precession about the
     # mean-field local field |h| = g^2/w), and with every atom at S/N the N per-atom
     # corrections add up to the collective overlap divided by N. Superradiant, where="spin" only.
     star: bool = False
@@ -225,14 +225,14 @@ class Case:
 
     def density(self):
         """``J(w) = alpha w_c^{1-s} w^s exp(-w/w_c)``, sub-Ohmic at ``s < 1``."""
-        return keldax.ohmic(self.alpha, s=self.s, omega_c=self.omega_c)
+        return twax.ohmic(self.alpha, s=self.s, omega_c=self.omega_c)
 
-    def bath(self, mem_time: float) -> keldax.Bath:
+    def bath(self, mem_time: float) -> twax.Bath:
         r"""The one bath in the problem, on the spin or on the cavity.
 
         Non-RWA in both cases: ``A`` is a real observable (a spin component, or a
         quadrature), so the noise is real and ``chi''`` is the odd absorptive part
-        -- which is what `keldax.reduce.susceptibility(rwa=False)` returns and what
+        -- which is what `twax.reduce.susceptibility(rwa=False)` returns and what
         pairs with ``coth`` in the FDT being tested.
 
         Args:
@@ -242,15 +242,15 @@ class Case:
                 constraint and ``n_omega`` has to grow with the memory window.
         """
         coupling = (
-            keldax.bath.spin(self.axis, "spin", collective=True, scale=self.N**-0.5)
+            twax.bath.spin(self.axis, "spin", collective=True, scale=self.N**-0.5)
             if self.where == "spin"
-            else keldax.bath.quadrature("cavity")
+            else twax.bath.quadrature("cavity")
         )
         omega_max = 30.0 * self.omega_c
         # domega * mem_time <= 0.01: the midpoint rule on an oscillatory integrand
-        # (keldax warns below this). Runs once per case, so buy the margin.
+        # (twax warns below this). Runs once per case, so buy the margin.
         n_omega = int(max(20_000, 100.0 * omega_max * mem_time))
-        thermal = keldax.Bath(
+        thermal = twax.Bath(
             coupling,
             self.density(),
             T=self.T,
@@ -261,7 +261,7 @@ class Case:
         if self.star or self.linear:
             assert self.where == "spin" and self.g > self.g_crit
             S0, _ = mf_point(self)
-            coupling = keldax.bath.spin(self.axis, "spin", collective=True, scale=self.N**-0.5)
+            coupling = twax.bath.spin(self.axis, "spin", collective=True, scale=self.N**-0.5)
         if self.star:
             sin2, Om = float((2 * S0[0] / self.N) ** 2), self.g**2 / self.w
             overlap = lambda tau: (jnp.cos(Om * tau) + (1 - jnp.cos(Om * tau)) * sin2) / self.N
@@ -269,10 +269,10 @@ class Case:
         if self.linear:
             # A(z) is linear already; the response force * (e_x x S) is replaced by
             # force x S0 + F0 x (S - S0), F0 = -A0 INT Sigma^R the static memory force.
-            ker = keldax.Bath(coupling, self.density(), T=self.T, rwa=False,
+            ker = twax.Bath(coupling, self.density(), T=self.T, rwa=False,
                               omega_max=omega_max, n_omega=n_omega)
             tau = jnp.arange(0.0, mem_time, 0.01)
-            F0 = -float(S0[0] * self.N**-0.5) * float(jnp.trapezoid(keldax.bath.retarded_kernel(tau, ker, omega_max, n_omega), tau))
+            F0 = -float(S0[0] * self.N**-0.5) * float(jnp.trapezoid(twax.bath.retarded_kernel(tau, ker, omega_max, n_omega), tau))
             ex, s0, sc = jnp.eye(3, dtype=REAL)[0], jnp.asarray(S0, dtype=REAL), self.N**-0.5
             obs = coupling.observable
 
@@ -280,19 +280,19 @@ class Case:
                 S = z["spin"]
                 dS = jnp.cross(sc * jnp.asarray(force, dtype=REAL)[..., None] * ex, s0) + jnp.cross(sc * F0 * ex, S - s0)
                 return {**z, "cavity": jnp.zeros_like(z["cavity"]), "spin": dS}
-            coupling = keldax.bath.Coupling(obs, response, name="linear spin(x)")
+            coupling = twax.bath.Coupling(obs, response, name="linear spin(x)")
         if self.star or self.linear:
-            thermal = keldax.Bath(coupling, self.density(), T=self.T, rwa=False,
+            thermal = twax.Bath(coupling, self.density(), T=self.T, rwa=False,
                                   omega_max=omega_max, n_omega=n_omega)
         if not (self.classical or self.noiseless or self.noise_factor):
             return thermal
-        # The (kernel, noise_spectrum) pair is keldax's documented escape hatch from
+        # The (kernel, noise_spectrum) pair is twax's documented escape hatch from
         # FDT. The kernel DELEGATES to the thermal bath's own quadrature rather than
         # re-deriving anything, so the dissipation is not merely equivalent to the
         # production bath's, it is the same code path with the same nodes. Only the
         # noise differs.
         def kernel(tau):
-            return keldax.bath.retarded_kernel(tau, thermal, omega_max, n_omega)
+            return twax.bath.retarded_kernel(tau, thermal, omega_max, n_omega)
 
         def noise_spectrum(omega):
             w = jnp.asarray(omega, dtype=REAL)
@@ -303,16 +303,16 @@ class Case:
             # that do not.
             safe = jnp.where(jnp.abs(w) < 1e-12, jnp.sign(w + 1e-30) * 1e-12, w)
             if self.classical or self.noiseless:
-                base = keldax.bath.gamma(w, thermal) * (2.0 * self.T / safe) * (0.0 if self.noiseless else 1.0)
+                base = twax.bath.gamma(w, thermal) * (2.0 * self.T / safe) * (0.0 if self.noiseless else 1.0)
             else:
-                base = keldax.bath.noise_psd(w, thermal)
+                base = twax.bath.noise_psd(w, thermal)
             if self.noise_factor:
                 lo, hi, c = self.noise_factor
                 band = 0.5 * (jnp.tanh((jnp.abs(w) - lo) / 0.03) - jnp.tanh((jnp.abs(w) - hi) / 0.03))
                 base = base * (1.0 - (1.0 - c) * band)
             return base
 
-        return keldax.Bath(
+        return twax.Bath(
             coupling,
             kernel=kernel,
             noise_spectrum=noise_spectrum,
@@ -496,8 +496,8 @@ def initial_state(key: jax.Array, case: Case, n_traj: int, *, displace: bool = T
         along_x = jnp.array([[sin, 0.0, -cos]], dtype=REAL)
         alpha0 = alpha0 * sin
     return {
-        "cavity": keldax.boson_continuous(cavity_key, n_traj, alpha0),
-        "spin": keldax.spin_continuous(spin_key, n_traj, along_x, spin=0.5 * case.N),
+        "cavity": twax.boson_continuous(cavity_key, n_traj, alpha0),
+        "spin": twax.spin_continuous(spin_key, n_traj, along_x, spin=0.5 * case.N),
     }
 
 
@@ -592,13 +592,13 @@ def regularize(corr, eta: float, taper_frac: float = 0.5):
     record length.
 
     Args:
-        corr: A `keldax.reduce.Correlation`.
+        corr: A `twax.reduce.Correlation`.
         eta: Exponential regulator.
         taper_frac: Fraction of the record over which the Tukey window falls to
             zero at the far end. Default 0.5.
 
     Returns:
-        A `keldax.reduce.Correlation` on the same lags.
+        A `twax.reduce.Correlation` on the same lags.
     """
     tau = corr.lags
     x = jnp.clip((tau - (1.0 - taper_frac) * tau[-1]) / (taper_frac * tau[-1]), 0.0, 1.0)
@@ -629,7 +629,7 @@ def spectra(corr, chi_t, omega, *, eta: float, dt: float):
     r"""``S(w)`` and ``chi''(w)`` from the two time-domain objects, one regulator.
 
     ``A`` is real in both cases, so ``chi''`` is the odd absorptive part
-    ``Im INT_0^inf e^{i w tau} chi(tau) d tau`` -- `keldax.reduce.susceptibility`'s
+    ``Im INT_0^inf e^{i w tau} chi(tau) d tau`` -- `twax.reduce.susceptibility`'s
     ``rwa=False`` branch. Taking the RWA one instead gives a dispersive curve that
     passes through zero at resonance, and the ratio diverges exactly where it
     should be cleanest.
@@ -671,7 +671,7 @@ def spectra(corr, chi_t, omega, *, eta: float, dt: float):
     Returns:
         ``(S, chi'')`` as numpy arrays on ``omega``.
     """
-    from keldax import reduce as red
+    from twax import reduce as red
 
     S = red.spectrum(regularize(corr, eta), omega)
     smoothed = regularize(chi_t, eta)

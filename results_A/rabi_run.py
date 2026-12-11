@@ -11,7 +11,7 @@ import time
 
 import jax
 
-import keldax
+import twax
 from rabi import (Rabi, eliminated_bath, eliminated_drift, initial_state,
                   observables)
 
@@ -42,7 +42,7 @@ def sigma_of_t(
         batch_size: Trajectories in flight.
         star: Star-product correction to the memory, ``N = 1`` only.
         identity: Keep the spin-1/2 identity E[S^a S^b] = delta_ab / 4 on the
-            ensemble after every step (`keldax.spin_identity`), ``N = 1`` only.
+            ensemble after every step (`twax.spin_identity`), ``N = 1`` only.
 
     Returns:
         ``{"t", "sigma", "sem", "seconds"}``.
@@ -51,7 +51,7 @@ def sigma_of_t(
     n_steps -= n_steps % n_saves
 
     started = time.time()
-    result = keldax.solve(
+    result = twax.solve(
         eliminated_drift(model),
         initial_state(jax.random.fold_in(key, 0), model, n_traj),
         dt,
@@ -61,14 +61,14 @@ def sigma_of_t(
         key=jax.random.fold_in(key, 1),
         batch_size=batch_size,
         # mem_window left at None: the memory integral runs over the whole history.
-        # Double precision throughout, as stated in the paper (keldax >= 0.9
+        # Double precision throughout, as stated in the paper (twax >= 0.9
         # defaults to a single-precision memory history).
         mem_float32=False,
         # |S| is conserved exactly by the equations of motion and only
         # approximately by Heun; without this the spin length drifts outward and
         # every component inherits the error.
-        # keldax.spin_identity: renormalize, then E[s_a s_b] = delta_ab/4 on the batch (App. A3)
-        project=keldax.spin_identity("spin") if identity else keldax.renormalize("spin"),
+        # twax.spin_identity: renormalize, then E[s_a s_b] = delta_ab/4 on the batch (App. A3)
+        project=twax.spin_identity("spin") if identity else twax.renormalize("spin"),
         observables=observables(),
     )
     return {

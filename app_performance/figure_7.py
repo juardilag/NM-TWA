@@ -25,7 +25,7 @@ from prxstyle import FONT, COLD, SKY, GREY, PAIR, ORDER, PANEL_LETTER, ONE_COLUM
 import rep_stats as rs  # noqa: E402
 import window as fw  # noqa: E402
 
-# The NM-TWA arms are in the *_v2 folders; the exact arms, which do not use keldax,
+# The NM-TWA arms are in the *_v2 folders; the exact arms, which do not use twax,
 # in the folders without suffix.
 SUFFIX = "_v2"
 OUT = os.path.join(HERE, "figures", "figure_7.pdf")

@@ -50,7 +50,7 @@ PYTHONPATH=.:.. python paper_numbers.py  # every number of the Performance appen
 | `paper_numbers.py` | prints the numbers of the appendix |
 | `rep_stats.py` | mean and standard deviation over the jobs of a campaign |
 | `bench.py` | benchmark driver: `--arm device`, `window`, `twa` (size sweeps), `exact`, `scaling`. Settings through `BENCH_*` and `SCALE_*` environment variables |
-| `run.py`, `rabi.py` | the benchmarked NM-TWA run (keldax) |
+| `run.py`, `rabi.py` | the benchmarked NM-TWA run (twax) |
 | `exact.py` | the exact Lindblad solution (QuTiP, optionally qutip-jax on a GPU) |
 | `ccr_rep_common.sh` | sourced by the jobs: one directory per job, and a header with node, CPU, GPU and JAX version |
 | `ccr_v2.sbatch`, `_submit_v2.sh`, `_submit_v2_text.sh` | the NM-TWA runs (all of `data_*_v2/`) |
@@ -76,7 +76,7 @@ Each campaign directory holds one subdirectory per job, `<kind>_<node>_<job id>`
 | `data_n1e5/exactgpu` | 5 + 5 | `ccr_exact_gpu.sbatch` | exact solution on the H100 up to N = 128, and N = 144 |
 
 The NM-TWA data were taken on 2026-11-28; the exact data in October 2026 with the same
-`bench.py` settings. The exact solution does not use keldax, so the change of keldax
+`bench.py` settings. The exact solution does not use twax, so the change of twax
 between the two campaigns does not affect it. The `data_rep2/ext` jobs also wrote an
 NM-TWA file (`bench_persite_gpu_ext.npz`) that is not used; it is kept because
 `figure_7.py` reads only jobs that completed both arms.

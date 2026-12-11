@@ -1,4 +1,4 @@
-r"""Non-Markovian driven Dicke model, written against keldax.
+r"""Non-Markovian driven Dicke model, written against twax.
 
 The model of Lundgren, Gorshkov and Maghrebi (arXiv:1910.04319): a lossy cavity
 mode driven through a collective coupling to N atoms, the atoms in turn coupled
@@ -18,23 +18,23 @@ the finite-size rounding physical rather than an artefact of a boson clipped by
 sqrt(1 - |b|^2/N).
 
 Everything model-specific lives here: the drift
-is derived by hand, the bath's response is supplied by hand, and keldax provides
+is derived by hand, the bath's response is supplied by hand, and twax provides
 the kernel, the coloured noise, the memory convolution and the stepper.
 
 Conventions, mapped once
 ------------------------
-keldax and the paper state the same physics with different
+twax and the paper state the same physics with different
 bookkeeping, so the translation is fixed here and nowhere else:
 
 * **Cavity damping.** The paper writes ``da/dt = -(i Delta + kappa) a``, i.e.
-  ``kappa`` is the *amplitude* rate. keldax's Markovian bath damps the amplitude at
-  ``kappa_keldax / 2``, so ``kappa_keldax = 2 kappa``. The vacuum noise then follows
-  automatically: keldax's diffusion ``kappa_keldax (n + 1/2)`` is ``kappa`` at T = 0,
+  ``kappa`` is the *amplitude* rate. twax's Markovian bath damps the amplitude at
+  ``kappa_twax / 2``, so ``kappa_twax = 2 kappa``. The vacuum noise then follows
+  automatically: twax's diffusion ``kappa_twax (n + 1/2)`` is ``kappa`` at T = 0,
   which is the paper's ``<xi_a xi_a^*> = kappa delta``.
-* **Memory kernel.** keldax returns ``Sigma^R``; the paper's Langevin kernel is
-  ``M(tau) = -i Sigma^R(tau)``. That factor is already inside keldax's response
+* **Memory kernel.** twax returns ``Sigma^R``; the paper's Langevin kernel is
+  ``M(tau) = -i Sigma^R(tau)``. That factor is already inside twax's response
   convention (``annihilation`` applies ``-i`` to the force), so the coupling
-  `keldax.bath.spin_lowering` applies the same ``-i`` and the two agree with no further correction.
+  `twax.bath.spin_lowering` applies the same ``-i`` and the two agree with no further correction.
 * **Noise normalisation.** Both use ``S_xi(w) = pi J(w) coth((w - mu)/2T)``, so
   the spectral density is passed through unchanged.
 * **The collective variable.** The bath couples to ``S^- = Sx_tot - i Sy_tot``,
@@ -46,7 +46,7 @@ bookkeeping, so the translation is fixed here and nowhere else:
 
 The ``S^-`` and not ``S^+`` choice is load-bearing: ``S^+`` precesses the other
 way, so feeding it a kernel calibrated for ``S^-`` turns the bath's dissipation
-into gain. It is the same mirrored-correlator failure `keldax.reduce` warns about,
+into gain. It is the same mirrored-correlator failure `twax.reduce` warns about,
 in a different guise.
 """
 
@@ -57,8 +57,8 @@ from dataclasses import dataclass
 import jax
 import jax.numpy as jnp
 
-import keldax
-from keldax.backend import COMPLEX, REAL
+import twax
+from twax.backend import COMPLEX, REAL
 
 
 @dataclass(frozen=True)
@@ -68,7 +68,7 @@ class Dicke:
     Attributes:
         Delta: Cavity detuning in the rotating frame.
         omega_z: Atomic splitting.
-        kappa: Cavity *amplitude* loss rate (halved on the way into keldax).
+        kappa: Cavity *amplitude* loss rate (halved on the way into twax).
         y: Atom--photon drive strength. The transition is at `y_c`.
         gamma: Overall scale of the atomic bath's spectral density.
         s: Bath exponent. ``s < 1`` is sub-Ohmic, where the anomalous exponent
@@ -108,8 +108,8 @@ class Dicke:
     def density(self):
         r"""``rho(w) = gamma (w/omega_z)^s / (1 + (w/omega_M)^2)``.
 
-        A Lorentzian cutoff rather than keldax's built-in exponential one, so it is
-        written out here. `keldax.bath.Spectrum` is just a callable, which is the
+        A Lorentzian cutoff rather than twax's built-in exponential one, so it is
+        written out here. `twax.bath.Spectrum` is just a callable, which is the
         reason a new bath shape needs no library change.
         """
         gamma, s, wz, wM = self.gamma, self.s, self.omega_z, self.omega_M
@@ -120,23 +120,23 @@ class Dicke:
 
         return J
 
-    def cavity_bath(self) -> keldax.Bath:
+    def cavity_bath(self) -> twax.Bath:
         """The Markovian cavity loss, as a flat-spectrum RWA bath at T = 0."""
-        return keldax.Bath(
-            keldax.bath.annihilation("cavity"),
-            keldax.flat(2.0 * self.kappa),  # keldax damps at kappa_keldax/2
+        return twax.Bath(
+            twax.bath.annihilation("cavity"),
+            twax.flat(2.0 * self.kappa),  # twax damps at kappa_twax/2
             T=0.0,
             rwa=True,
             markovian=True,
             omega0=self.Delta,
         )
 
-    def atomic_bath(self, omega_max: float, n_omega: int) -> keldax.Bath:
+    def atomic_bath(self, omega_max: float, n_omega: int) -> twax.Bath:
         """The coloured, non-Markovian bath the atoms see."""
-        return keldax.Bath(
+        return twax.Bath(
             # sqrt(N): the density is calibrated for the HP mode b, and
-            # S^- = sqrt(N) b. See keldax.bath.spin_lowering.
-            keldax.bath.spin_lowering("spin", scale=jnp.sqrt(float(self.N))),
+            # S^- = sqrt(N) b. See twax.bath.spin_lowering.
+            twax.bath.spin_lowering("spin", scale=jnp.sqrt(float(self.N))),
             self.density(),
             T=self.T,
             rwa=True,
@@ -154,8 +154,8 @@ def counter_term(model: Dicke, n_omega: int = 200_000,
     Added back into the drift so the bath does not renormalise ``omega_z``. That
     is what holds the critical point at its mean-field value, so ``delta``
     measures the same distance in all four bath configurations and the four
-    exponents can be read off one axis. keldax deliberately does not subtract this
-    itself -- `keldax.bath` treats the kernel's static part as the bath's physical
+    exponents can be read off one axis. twax deliberately does not subtract this
+    itself -- `twax.bath` treats the kernel's static part as the bath's physical
     reactive response -- so a model that wants it removed removes it here.
 
     **In frequency, not by summing the time-domain kernel.** The two agree only in
@@ -200,7 +200,7 @@ def drift(model: Dicke, counter: complex):
         dS_i/dt = B x S_i,   B = (2 g_N Re a + Bx_c, By_c, omega_z)
 
     where the counter-term enters exactly as the bath does, through the spin
-    bracket of `keldax.bath.spin_lowering`, because it is the static part of the same
+    bracket of `twax.bath.spin_lowering`, because it is the static part of the same
     self-energy. In the ``shift`` convention below that bracket is the field
     ``-(2/N) (Im, Re, 0) shift``, independent of the polarisation.
 
@@ -253,12 +253,12 @@ def initial_state(key: jax.Array, model: Dicke, n_traj: int,
 
         dS_i/dt = B x S_i   for every i   =>   dS_tot/dt = B x S_tot
 
-    is a *closed* equation, and `drift` and `keldax.bath.spin_lowering` only ever read
+    is a *closed* equation, and `drift` and `twax.bath.spin_lowering` only ever read
     the totals. The N individual vectors carry no information that reaches any
     observable or any feedback: a common field rotates the whole configuration
     rigidly, so the relative orientations never change.
 
-    The sampling closes the argument. `keldax.spin_continuous` draws a Gaussian in
+    The sampling closes the argument. `twax.spin_continuous` draws a Gaussian in
     the tangent plane and does **not** project back onto the sphere, so a sum of N
     of them is again exactly Gaussian, with mean ``N s n`` and transverse variance
     ``N s / 2``. A single spin of length ``N/2`` has precisely those moments -- so
@@ -276,7 +276,7 @@ def initial_state(key: jax.Array, model: Dicke, n_traj: int,
     * a *fully* collective coupling is required -- per-atom disorder or an
       independent bath per atom breaks the common field and the reduction with it;
     * only collective observables remain accessible;
-    * exactness needs continuous sampling. With `keldax.spin_discrete` a sum of N
+    * exactness needs continuous sampling. With `twax.spin_discrete` a sum of N
       two-point variables is binomial rather than Gaussian, so the equivalence
       degrades to a central-limit statement.
 
@@ -306,6 +306,6 @@ def initial_state(key: jax.Array, model: Dicke, n_traj: int,
         direction, length = down[None, :], 0.5 * model.N
 
     return {
-        "cavity": keldax.boson_continuous(cavity_key, n_traj),
-        "spin": keldax.spin_continuous(spin_key, n_traj, direction, spin=length),
+        "cavity": twax.boson_continuous(cavity_key, n_traj),
+        "spin": twax.spin_continuous(spin_key, n_traj, direction, spin=length),
     }

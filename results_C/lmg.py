@@ -5,7 +5,7 @@ The model of Sec. III C, with the paper's U written ``J`` (``J = 1``):
     H(t) = -(2J/N) (S^z)^2 - 2 [Delta_s + Delta cos(Omega t)] S^x,
 
 ``Delta_s`` the static field (`Case.Delta_s`), ``Delta`` the drive amplitude
-(`Case.Delta`, the paper's Delta_d). With keldax's convention ``H = h . S =>
+(`Case.Delta`, the paper's Delta_d). With twax's convention ``H = h . S =>
 dS/dt = h x S`` the closed equation of motion of the collective spin (one classical
 spin of length N/2) is
 
@@ -31,8 +31,8 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-import keldax
-from keldax import REAL
+import twax
+from twax import REAL
 
 # Pulse width in integrator steps, for the response kick (not used in the paper):
 # the area is exactly `eps` under Heun for any width.
@@ -105,9 +105,9 @@ class Case:
 
     def density(self):
         """``J_bath(w) = alpha w_c^{1-s} w^s e^{-w/w_c}``."""
-        return keldax.ohmic(self.alpha, s=self.s, omega_c=self.omega_c)
+        return twax.ohmic(self.alpha, s=self.s, omega_c=self.omega_c)
 
-    def bath(self, mem_time: float) -> keldax.Bath:
+    def bath(self, mem_time: float) -> twax.Bath:
         """The one bath, non-RWA, on ``S^axis``.
 
         Non-RWA because ``A = S^x`` is a real observable: the noise is real and
@@ -119,20 +119,20 @@ class Case:
                 ``domega * mem_time << 1``.
 
         Returns:
-            A `keldax.Bath`.
+            A `twax.Bath`.
         """
         omega_max = 40.0 * max(self.omega_c, 1.0)
-        if "LMG_WMAX" in os.environ:   # cap for current keldax, which rejects omega_max > pi/dt
+        if "LMG_WMAX" in os.environ:   # cap for current twax, which rejects omega_max > pi/dt
             omega_max = min(omega_max, float(os.environ["LMG_WMAX"]))
         n_omega = int(max(20_000, NODES_PER * omega_max * mem_time))
-        coupling = keldax.bath.spin(self.axis, None, collective=True, scale=self.N**-0.5)
-        thermal = keldax.Bath(coupling, self.density(), T=self.T, rwa=False,
+        coupling = twax.bath.spin(self.axis, None, collective=True, scale=self.N**-0.5)
+        thermal = twax.Bath(coupling, self.density(), T=self.T, rwa=False,
                             omega_max=omega_max, n_omega=n_omega)
         if not (self.classical or self.cl_band):
             return thermal
 
         def kernel(tau):
-            return keldax.bath.retarded_kernel(tau, thermal, omega_max, n_omega)
+            return twax.bath.retarded_kernel(tau, thermal, omega_max, n_omega)
 
         def noise_spectrum(omega):
             w = jnp.asarray(omega, dtype=REAL)
@@ -141,10 +141,10 @@ class Case:
             if self.cl_band:
                 lo, hi = self.cl_band
                 band = (jnp.abs(w) >= lo) & (jnp.abs(w) < hi)
-                cl = jnp.where(band, cl, keldax.bath.coth_factor(safe, self.T))
-            return keldax.bath.gamma(w, thermal) * cl
+                cl = jnp.where(band, cl, twax.bath.coth_factor(safe, self.T))
+            return twax.bath.gamma(w, thermal) * cl
 
-        return keldax.Bath(coupling, kernel=kernel, noise_spectrum=noise_spectrum,
+        return twax.Bath(coupling, kernel=kernel, noise_spectrum=noise_spectrum,
                          T=self.T, rwa=False, omega_max=omega_max, n_omega=n_omega)
 
 
@@ -204,7 +204,7 @@ def initial_state(key: jax.Array, case: Case, n_traj: int) -> jax.Array:
     ``sector`` argument here is ``None``.
     """
     n0 = jnp.asarray(fixed_point(case.J, case.Delta), dtype=REAL)[None, :]
-    return keldax.spin_continuous(key, n_traj, n0, spin=case.spin)
+    return twax.spin_continuous(key, n_traj, n0, spin=case.spin)
 
 
 @dataclass(frozen=True)
@@ -338,7 +338,7 @@ def _sz_squared(z):
     r"""``(S^z)^2`` for ONE phase-space point, so the ensemble average is
     ``<(S^z)^2>``.
 
-    A module-level function and not a lambda: `keldax.observe.Energy` is a frozen
+    A module-level function and not a lambda: `twax.observe.Energy` is a frozen
     dataclass holding the callable, so it hashes by that object's identity, and a
     fresh lambda per call would defeat the static-argument cache and recompile
     every point of a sweep.
@@ -364,11 +364,11 @@ def observables():
     worth 0.08 in the ordered regime.
     """
     return {
-        "Sx": keldax.observe.spin("x", None, collective=True),
-        "Sy": keldax.observe.spin("y", None, collective=True),
-        "Sz": keldax.observe.spin("z", None, collective=True),
-        "Szz": keldax.observe.energy(_sz_squared),
-        "len": keldax.observe.spin_length(None),
+        "Sx": twax.observe.spin("x", None, collective=True),
+        "Sy": twax.observe.spin("y", None, collective=True),
+        "Sz": twax.observe.spin("z", None, collective=True),
+        "Szz": twax.observe.energy(_sz_squared),
+        "len": twax.observe.spin_length(None),
     }
 
 
@@ -383,7 +383,7 @@ def energy(case: Case):
         Sz = jnp.sum(z[..., 2])
         return (-(2.0 * case.J / case.N) * Sz**2 - 2.0 * case.Delta * Sx) / case.N
 
-    return keldax.observe.energy(H)
+    return twax.observe.energy(H)
 
 
 def mean_field(case: Case, t_max: float, dt: float, gamma: float = 0.0,

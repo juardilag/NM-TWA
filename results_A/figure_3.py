@@ -208,9 +208,9 @@ def compute_point(index, dt=0.02, mem_time=300.0):
     """Compute one sampled point and cache it. Returns its name."""
     name, kw, N, delta, i = sampled_points()[index]
     name += _dt_tag(dt, mem_time)
-    # keldax reads KELDAX_NOISE_PAD itself; a padded run is cached under its own name.
-    if os.environ.get("KELDAX_NOISE_PAD", "1") != "1":
-        name += f"_pad{os.environ['KELDAX_NOISE_PAD']}"
+    # twax reads TWAX_NOISE_PAD itself; a padded run is cached under its own name.
+    if os.environ.get("TWAX_NOISE_PAD", "1") != "1":
+        name += f"_pad{os.environ['TWAX_NOISE_PAD']}"
     if _load(name) is not None:
         print(f"{name}: cached")
         return name

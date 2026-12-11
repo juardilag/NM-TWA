@@ -1,4 +1,4 @@
-r"""NM-TWA runs of the driven LMG through keldax (`twa_run`).
+r"""NM-TWA runs of the driven LMG through twax (`twa_run`).
 
 Used for the paper (through `delta_scan.py`): `base_case`, `structured` (the
 Ohmic bath with omega_c = 5 and its coupling matched at Delta = 0.5, i.e.
@@ -18,7 +18,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-import keldax
+import twax
 
 import exact
 from lmg import (
@@ -38,7 +38,7 @@ DT = 0.02
 T_MAX = 200.0
 MEM_TIME = 30.0
 N_TRAJ = 40_000
-# Peak memory is `keldax.bath.sample_noise`'s (BATCH, n_steps) complex128 array, so
+# Peak memory is `twax.bath.sample_noise`'s (BATCH, n_steps) complex128 array, so
 # this is a ceiling on BATCH x n_steps and not on BATCH: 10k x 10k steps is
 # 1.6 GiB and fits, the same batch at half the step size is 3.2 GiB and does not.
 # Callers that lengthen a run or refine dt pass a smaller `batch` to `twa_run`.
@@ -108,7 +108,7 @@ def twa_run(case: Case, *, kind: str, n_traj: int = N_TRAJ, dt: float = DT,
             t_max: float = T_MAX, gamma: float = 0.0, n_table=None, seed: int = 2,
             save_every: int = SAVE_EVERY, batch: int = BATCH,
             save_states: bool = False, axis: str = "spin"):
-    """One keldax run of the LMG, by one of the three dissipative treatments.
+    """One twax run of the LMG, by one of the three dissipative treatments.
 
     Args:
         case: Parameters.
@@ -170,14 +170,14 @@ def twa_run(case: Case, *, kind: str, n_traj: int = N_TRAJ, dt: float = DT,
         extra = dict(baths=case.bath(MEM_TIME), key=jax.random.key(seed + 1),
                      mem_window=int(MEM_TIME / dt))
     started = time.time()
-    res = keldax.solve(
+    res = twax.solve(
         drift, initial_state(jax.random.key(seed), case, n_traj), dt, n_steps,
         save_every=save_every, observables=observables(),
         batch_size=(n_traj if save_states else batch), save_states=save_states,
         # |S| is conserved exactly by every equation of motion here and only
         # approximately by Heun, hence `project`. The memory history is kept in
-        # double precision (keldax >= 0.9 defaults to float32).
-        project=keldax.renormalize(None), mem_float32=False, **extra,
+        # double precision (twax >= 0.9 defaults to float32).
+        project=twax.renormalize(None), mem_float32=False, **extra,
     )
     scale = case.spin
     stack = lambda field: np.stack(
@@ -196,7 +196,7 @@ def twa_run(case: Case, *, kind: str, n_traj: int = N_TRAJ, dt: float = DT,
         "seconds": time.time() - started,
     }
     if save_states:
-        # (n_saves, n_traj, n_spins, 3); keldax keeps a spin axis even for one
+        # (n_saves, n_traj, n_spins, 3); twax keeps a spin axis even for one
         # collective spin, and it is length 1. Assert rather than reshape: an
         # earlier version guessed the layout and silently built a 3-d "mean".
         st = np.asarray(res.states)
@@ -554,7 +554,7 @@ def panel_memory(n_traj: int = N_TRAJ) -> dict:
     comparison of two different baths**, and it earns its place by being able to
     fail. Sweeping ``omega_c`` from ``omega_0`` up to ``12 omega_0`` walks the bath
     from one with memory to its own Markovian limit -- smoothly, which is what
-    keldax uses in place of a Markovian non-RWA bath, since for
+    twax uses in place of a Markovian non-RWA bath, since for
     a real coupling the instantaneous limit of ``Sigma^R`` is a static shift rather
     than friction. ``alpha`` is rematched at every point (`structured`), so
     ``gamma(omega_0)`` is constant along the sweep and the cutoff is not a
@@ -604,8 +604,8 @@ def magnon_spectrum(case: Case, *, n_traj: int, t_max: float, dt: float = DT,
     r"""``S(nu)`` of ``sigma^y`` in the driven steady state, from the CONNECTED correlator.
 
     The magnon spectrum, measured from saved ensembles: the
-    ensemble is saved, `keldax.reduce.correlation` builds the origin-averaged
-    two-time function over the late window, and `keldax.reduce.spectrum` transforms
+    ensemble is saved, `twax.reduce.correlation` builds the origin-averaged
+    two-time function over the late window, and `twax.reduce.spectrum` transforms
     it on whatever frequency grid is asked for.
 
     **``connected=True`` is what makes this a measurement of the mode rather than
@@ -626,7 +626,7 @@ def magnon_spectrum(case: Case, *, n_traj: int, t_max: float, dt: float = DT,
     * **Resolution.** It took a plain ``np.fft`` of the saved trace, so the
       candidate frequencies were quantised to that record's bin spacing -- 0.157
       over a 40-unit window, against a peak at 1.73 whose shift is a few percent.
-      Every reported "peak" was one of a dozen bin values. `keldax.reduce.spectrum`
+      Every reported "peak" was one of a dozen bin values. `twax.reduce.spectrum`
       evaluates the transform directly on the requested grid, so there is no bin
       spacing at all; the resolution is set by the lag record and the linewidth,
       and the peak is refined below the grid by a parabolic fit (`_refine`).
@@ -667,10 +667,10 @@ def magnon_spectrum(case: Case, *, n_traj: int, t_max: float, dt: float = DT,
     if case.alpha:
         extra = dict(baths=case.bath(MEM_TIME), key=jax.random.key(3),
                      mem_window=int(MEM_TIME / dt))
-    res = keldax.solve(
+    res = twax.solve(
         drift, initial_state(jax.random.key(2), case, n_traj), dt, n_steps,
         save_every=save_every, observables=observables(), save_states=True,
-        batch_size=batch, project=keldax.renormalize(None), mem_float32=False, **extra,
+        batch_size=batch, project=twax.renormalize(None), mem_float32=False, **extra,
     )
     # Keep only the stationary tail. `correlation` averages over every origin it
     # is given, so handing it the transient would average a relaxing state
@@ -694,7 +694,7 @@ def magnon_spectrum(case: Case, *, n_traj: int, t_max: float, dt: float = DT,
     #
     # The allocation that actually breaks this run is NOT either of those, and two
     # OOMs were spent blaming the correlator before the arithmetic was checked. It
-    # is the *colored noise*: `keldax.bath.sample_noise` builds the whole
+    # is the *colored noise*: `twax.bath.sample_noise` builds the whole
     # ``(batch, n_steps)`` realisation by FFT, which at 4000 trajectories x 30000
     # steps is 1.79 GiB of complex128 -- matching the reported 1.81 GiB request to
     # three digits. It surfaces as ``Failed to create cuFFT batched plan`` from
@@ -702,15 +702,15 @@ def magnon_spectrum(case: Case, *, n_traj: int, t_max: float, dt: float = DT,
     # a blocked outer product with no FFT in it at all, and it is merely where the
     # lazy graph gets forced. Hence ``batch`` below, small and separate from the
     # module-level `BATCH`: peak memory follows the batch, not ``n_traj``.
-    corr = keldax.reduce.correlation(
-        trimmed, keldax.observe.spin("y", None, collective=True),
+    corr = twax.reduce.correlation(
+        trimmed, twax.observe.spin("y", None, collective=True),
         connected=True, max_lag=int(max_lag_frac * keep))
     if omega is None:
         omega = np.arange(0.4, 3.0, 0.005)
     # Hann: the correlator is cut off mid-decay at these couplings (the linewidth
     # is ~gamma = 0.1, so the record holds only a few e-foldings), and an
     # unwindowed box rings hard enough to put S below zero.
-    S = np.asarray(keldax.reduce.spectrum(corr, jnp.asarray(omega),
+    S = np.asarray(twax.reduce.spectrum(corr, jnp.asarray(omega),
                                         window="hann").values)
     peak, width = _refine(np.asarray(omega), S, case.omega_0)
     return np.asarray(omega), S, peak, width
@@ -774,7 +774,7 @@ def panel_spectrum(n_traj: int = 4_000, t_max: float = 600.0,
 
     The two bath arms carry the *same* ``gamma(omega_0)`` by construction
     (`structured`), so they are matched in the dissipative part of ``Sigma^R`` --
-    but nothing matched the **reactive** part, and keldax keeps the
+    but nothing matched the **reactive** part, and twax keeps the
     Lamb shift as physical with no counter-term. A broad-cutoff bath integrates
     ``J`` over a much wider band in the principal-value sense, so it softens the
     mode four times as hard.

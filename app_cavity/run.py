@@ -1,4 +1,4 @@
-r"""One keldax run of the spin-cavity benchmark, by either engine.
+r"""One twax run of the spin-cavity benchmark, by either engine.
 
 `sigma_of_t` takes ``engine="explicit"`` or ``engine="eliminated"`` and returns the
 same observable either way. That is the point of the figure: the cavity kept and
@@ -6,7 +6,7 @@ the cavity integrated out are two solvers for one model, and they have to agree.
 
 The two differ in what they cost. ``explicit`` carries one extra complex number
 per trajectory and no history; ``eliminated`` carries no cavity but the whole
-history of S^x (no memory cutoff: ``mem_window`` is not passed to `keldax.solve`, as
+history of S^x (no memory cutoff: ``mem_window`` is not passed to `twax.solve`, as
 for the data of Fig. 6 and star_scan_identity.json) and an O(step) convolution per step.
 At these parameters the explicit engine is the cheaper one -- eliminating a single
 mode is not an optimisation. It is worth doing here because it is *exact*, so it
@@ -21,7 +21,7 @@ import time
 import jax
 import jax.numpy as jnp
 
-import keldax
+import twax
 from rabi import (
     Rabi, cavity_bath, eliminated_bath, eliminated_drift, explicit_drift,
     initial_state, observables,
@@ -44,7 +44,7 @@ def sigma_of_t(
     collective: bool = False,
     sampler: str | None = None,
 ):
-    r"""``<sigma^obs>(t)`` from keldax, by one engine or the other.
+    r"""``<sigma^obs>(t)`` from twax, by one engine or the other.
 
     Args:
         model: Parameters.
@@ -65,7 +65,7 @@ def sigma_of_t(
             for the explicit engine, which has no memory term, so it raises there
             rather than being silently ignored.
         identity: Keep the spin-1/2 identity E[S^a S^b] = delta_ab / 4 on the
-            ensemble after every step (`keldax.spin_identity`). Spin-1/2 sites
+            ensemble after every step (`twax.spin_identity`). Spin-1/2 sites
             only, so not with ``collective``.
 
     Returns:
@@ -96,7 +96,7 @@ def sigma_of_t(
         baths, drift = cavity_bath(model), explicit_drift(model)
 
     started = time.time()
-    result = keldax.solve(
+    result = twax.solve(
         drift,
         initial_state(jax.random.fold_in(key, 0), model, n_traj,
                       cavity=not eliminated, collective=collective,
@@ -110,8 +110,8 @@ def sigma_of_t(
         # |S| is conserved exactly by the equations of motion and only
         # approximately by Heun; without this the spin length drifts outward and
         # every component inherits the error.
-        # keldax.spin_identity: renormalize, then E[s_a s_b] = delta_ab/4 on the batch (App. A3)
-        project=keldax.spin_identity("spin") if identity else keldax.renormalize("spin"),
+        # twax.spin_identity: renormalize, then E[s_a s_b] = delta_ab/4 on the batch (App. A3)
+        project=twax.spin_identity("spin") if identity else twax.renormalize("spin"),
         observables=observables(model, collective),
         mem_float32=False,   # double-precision memory history, as the data were made
     )

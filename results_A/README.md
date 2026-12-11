@@ -7,7 +7,7 @@ This folder reproduces
   compared with the exact Lindblad solution. Panel (a): N = 30 atoms, ω_z = ω₀.
   Panel (b): one atom (quantum Rabi model), ω_z = 0.4 ω₀, with discrete sampling,
   and both parts of the star-product correction (trajectory and ensemble part,
-  `keldax.spin_identity`, App. A 3). κ = ω₀ in both.
+  `twax.spin_identity`, App. A 3). κ = ω₀ in both.
 - **Fig. 3** (`fig:exponents`) and Sec. III B 1 (`sec:dicke_spinbath`): the
   steady-state photon number in the normal phase against δ = 1 − g/g_c, from NM-TWA
   at N = 10⁸ and from the exact N → ∞ solution, and the fitted exponent ν against
@@ -79,7 +79,7 @@ test.
 - **Inset time step.** dt = 0.02 under-resolves the bath as s → 2: the slope at
   s = 2 is 0.85, 0.98 and 1.02 at dt = 0.02, 0.01 and 0.005, against the exact 1.04.
   The inset therefore uses dt = 0.005/ω_z (App. D 2).
-- **Precision.** keldax ≥ 0.9 stores the memory history in single precision by
+- **Precision.** twax ≥ 0.9 stores the memory history in single precision by
   default. The scripts here pass `mem_float32=False`, so runs are in double
   precision as stated in the paper.
 
@@ -139,20 +139,20 @@ Fig. 3 cases:
 | `twa_inset_s*_d0?.npy`, `twa_inset_s*_d0?_dt0.01.npy` | the same at dt = 0.02 and 0.01 | `ccr_fig3_inset.sbatch`, `ccr_fig3_dt.sbatch` | `paper_numbers.py` | App. D: choice of the inset time step |
 | `twa_<case>_N1e+08_d0?_dt0.01.npy` | the main-panel points at dt = 0.01, same τ_mem (26 points) | `ccr_fig3_main_dt.sbatch` | `paper_numbers.py` | App. D: halving dt moves them by ≤ 0.4 standard errors |
 | `deepcheck_both_T2_N1e+08_d07_*.npy` | the T = 2, δ = 10⁻³ point with τ_mem = 1000, 3000 (with 3 × 10⁵ nodes), 3 × 10⁵ nodes, or a run of 30/δ | `fig3_deep_point_check.py --variant I` (`ccr_fig3_deepcheck.sbatch`) | `paper_numbers.py` | App. D: the memory cutoff must grow as δ → 0 |
-| `padcheck/*_mem1000.npy`, `padcheck/*_mem1000_pad4.npy` | the six deepest rerun points with the noise period 1× and 4× the run (`KELDAX_NOISE_PAD`), same keys | `ccr_fig3_pad.sbatch` | `paper_numbers.py` | `app:integration`: lengthening the noise period changes them by ≤ 6 %, ≤ 0.4 standard errors |
+| `padcheck/*_mem1000.npy`, `padcheck/*_mem1000_pad4.npy` | the six deepest rerun points with the noise period 1× and 4× the run (`TWAX_NOISE_PAD`), same keys | `ccr_fig3_pad.sbatch` | `paper_numbers.py` | `app:integration`: lengthening the noise period changes them by ≤ 6 %, ≤ 0.4 standard errors |
 
 ### Library version
 
-The data were made with earlier versions of keldax, partly under its former name
-`twax`:
+The data were made with earlier versions of twax, partly while it was called
+`keldax`:
 
 - Fig. 2 panel (b) (tag `a`): August–September 2026;
 - Fig. 2 panel (a) (tag `c`) and most Fig. 3 points: October 2026;
 - `padcheck`: November 2026.
 
-The current keldax reproduces them statistically, not bit for bit. For example, the
+The current twax reproduces them statistically, not bit for bit. For example, the
 pad-1 files in `data/padcheck` repeat the six deepest Fig. 3 points with the same
-keys and settings under a newer keldax. They differ from the shipped
+keys and settings under a newer twax. They differ from the shipped
 `*_dt0.01_mem1000.npy` by up to 0.7 standard errors (12.56 ± 0.94 against
 12.00 ± 0.87 at T = 0, δ = 10⁻³).
 
@@ -161,8 +161,8 @@ keys and settings under a newer keldax. They differ from the shipped
 Read the cluster notes in the [root README](../README.md#rerunning-the-simulations)
 first. The job scripts are kept as the record of what ran. They contain our
 cluster's account, partition, QOS and node exclusions, and `cd` to our checkouts and
-put a keldax source tree on `PYTHONPATH`. Replace these with your own and a
-pip-installed keldax.
+put a twax source tree on `PYTHONPATH`. Replace these with your own and a
+pip-installed twax.
 
 Every job asks for one GPU and caches each point in its own file, so an interrupted
 array repeats only the missing points. Any single point can also be run locally,

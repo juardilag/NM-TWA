@@ -46,23 +46,23 @@ the script that reads it.
 ## Environment
 
 This repository holds the scripts, data and figures of the paper; the manuscript is not included. The
-simulations use [keldax](https://github.com/juardilag/keldax), the NM-TWA library, which is
+simulations use [twax](https://github.com/juardilag/keldax), the NM-TWA library, which is
 developed separately and released after the paper. Install the version used for the
 paper:
 
 ```bash
 conda env create -f environment.yml
 conda activate nm-twa
-pip install "keldax @ git+https://github.com/juardilag/keldax.git@v0.9.0"
+pip install "twax @ git+https://github.com/juardilag/keldax.git@28168b6"
 ```
 
 App. D 1 of the paper states the noise synthesis, the integrator and the memory sum,
-and the keldax repository documents their implementation. Most data were produced
-while the library was still called `twax` (hence data files named `twax_*`) or with
-earlier keldax versions; the current version gives the same results within the
-statistical errors (each folder README says how this was checked). The scripts pass
-`mem_float32=False`, so the memory history is kept in double precision as in the
-paper; keldax's own default stores it in single precision.
+and the twax repository documents their implementation. Most data were produced with
+earlier versions of the library, some of them while it was called `keldax`; the cluster
+scripts (`ccr_*.sbatch`) keep that name. The current version gives the same results
+within the statistical errors (each folder README says how this was checked). The
+scripts pass `mem_float32=False`, so the memory history is kept in double precision as
+in the paper; the default of twax stores it in single precision.
 
 [`environment.yml`](environment.yml) pins the versions used for the paper and installs
 the CPU build of JAX, which is enough for everything in the quick start. The production
@@ -112,7 +112,8 @@ before use:
   this with `conda activate nm-twa`.
 - Most run in the directory they are submitted from (`cd "$SLURM_SUBMIT_DIR"`), so
   submit them from their folder. Some put a checkout of the library (`$HOME/twax_*`,
-  `$HOME/keldax_*`) on `PYTHONPATH`; with keldax installed by pip, drop that line.
+  `$HOME/keldax_*`) on `PYTHONPATH` and print where it is imported from; with twax
+  installed by pip, drop these lines.
 
 Jobs on preemptible partitions were requeued, and the array jobs cache their output
 per point, so a preempted task repeats only itself.
@@ -144,4 +145,4 @@ per point, so a preempted task repeats only itself.
 ## License
 
 The repository is licensed under the Apache License 2.0, see [`LICENSE`](LICENSE).
-keldax has its own license, given in its repository.
+twax has its own license, given in its repository.

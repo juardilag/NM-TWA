@@ -1,4 +1,4 @@
-r"""Steady-state photon number from a keldax run of the Dicke model.
+r"""Steady-state photon number from a twax run of the Dicke model.
 
 One function, because there is only one measurement in Fig. 3: evolve to the
 steady state and average ``<a^dag a> = <|alpha|^2> - 1/2`` over the tail of the
@@ -20,7 +20,7 @@ from __future__ import annotations
 import jax
 import jax.numpy as jnp
 
-import keldax
+import twax
 
 from dicke import Dicke, counter_term, drift, initial_state
 
@@ -102,7 +102,7 @@ def photon_number(
 
     ensemble_key, noise_key = jax.random.split(key)
 
-    result = keldax.solve(
+    result = twax.solve(
         drift(model, counter),
         initial_state(ensemble_key, model, n_traj, per_atom=per_atom),
         dt,
@@ -113,8 +113,8 @@ def photon_number(
         mem_window=mem_steps,
         mem_float32=False,  # double precision, as stated in the paper
         batch_size=batch_size,
-        project=keldax.renormalize("spin"),
-        observables={"n": keldax.observe.number("cavity")},
+        project=twax.renormalize("spin"),
+        observables={"n": twax.observe.number("cavity")},
     )
 
     tail = int((1.0 - tail_frac) * (n_saves + 1))

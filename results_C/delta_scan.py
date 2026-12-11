@@ -186,11 +186,11 @@ def twa(N, D, ws, n_traj=4000, classical=False, discrete=False):
     base = R.structured(R.base_case(N=N, axis="x"), 5.0)
     if discrete:
         import jax.numpy as jnp
-        import keldax
+        import twax
 
         def _init(key, case, n_traj):
             n0 = jnp.asarray(lmg.fixed_point(case.J, case.Delta), dtype=lmg.REAL)
-            return keldax.spin_discrete(key, n_traj, jnp.tile(n0, (case.N, 1))).sum(1, keepdims=True)
+            return twax.spin_discrete(key, n_traj, jnp.tile(n0, (case.N, 1))).sum(1, keepdims=True)
         R.initial_state = _init
     arm = "twacl" if classical else "twad" if discrete else "twa"
     for w in ws:
@@ -211,7 +211,7 @@ def twa(N, D, ws, n_traj=4000, classical=False, discrete=False):
 def heom(N, D, ws, n_terms=4, L=3, dt=0.01):
     import axis_x
     import heom_flank as hf
-    from keldax import heom as H
+    from twax import heom as H
     (c, ct, nu), err = hf.bath_terms(lmg.Case(N=N, Delta=0.5, T=0.4, omega_c=5.0), n_terms)
     case = case_at(N, D, 1.0)
     _, Jx, _, Jz = exact._ops(case)

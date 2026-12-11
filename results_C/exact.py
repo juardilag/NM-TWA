@@ -179,7 +179,7 @@ def _bath_spectrum(case: Case, gamma_w0: float):
     r"""``C(w) = 2 gamma(w) / (1 - e^{-w/T})``, the bath correlation spectrum.
 
     Same bath as the NM-TWA arm and the same conventions: ``gamma(w) = pi sgn(w)
-    J(|w|)`` for the non-RWA coupling (`keldax.bath`), Ohmic with ``case.omega_c``,
+    J(|w|)`` for the non-RWA coupling (`twax.bath`), Ohmic with ``case.omega_c``,
     and ``alpha`` fixed so that ``gamma(omega_0) = gamma_w0`` exactly. Without that
     last step this arm differs from the others in coupling strength and any
     difference at ``Omega != 0`` is uninterpretable -- the same matching

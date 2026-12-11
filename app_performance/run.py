@@ -1,4 +1,4 @@
-r"""One keldax run of the spin-cavity benchmark, by either engine.
+r"""One twax run of the spin-cavity benchmark, by either engine.
 
 `sigma_of_t` takes ``engine="explicit"`` or ``engine="eliminated"`` and returns the
 same observable either way. That is the point of the figure: the cavity kept and
@@ -21,20 +21,20 @@ import time
 import jax
 import jax.numpy as jnp
 
-import keldax
+import twax
 from rabi import (
     Rabi, cavity_bath, eliminated_bath, eliminated_drift, explicit_drift,
     initial_state, observables,
 )
 
 
-# The functions handed to keldax.solve, built once per model. jit compares them by
+# The functions handed to twax.solve, built once per model. jit compares them by
 # identity, so building them anew on every call traced the whole run again (~0.3 s
 # per call); with the same objects a repeated call reuses the compiled run.
 _once = functools.lru_cache(maxsize=None)
 eliminated_bath, eliminated_drift, cavity_bath, explicit_drift, observables = map(
     _once, (eliminated_bath, eliminated_drift, cavity_bath, explicit_drift, observables))
-_PROJECT = keldax.renormalize("spin")
+_PROJECT = twax.renormalize("spin")
 
 
 def sigma_of_t(
@@ -53,7 +53,7 @@ def sigma_of_t(
     collective: bool = False,
     sampler: str | None = None,
 ):
-    r"""``<sigma^obs>(t)`` from keldax, by one engine or the other.
+    r"""``<sigma^obs>(t)`` from twax, by one engine or the other.
 
     Args:
         model: Parameters.
@@ -104,7 +104,7 @@ def sigma_of_t(
         baths, drift, extra = cavity_bath(model), explicit_drift(model), {}
 
     started = time.time()
-    result = keldax.solve(
+    result = twax.solve(
         drift,
         initial_state(jax.random.fold_in(key, 0), model, n_traj,
                       cavity=not eliminated, collective=collective,
@@ -120,7 +120,7 @@ def sigma_of_t(
         # every component inherits the error.
         project=_PROJECT,
         observables=observables(model, collective),
-        # Double precision throughout, as App. B states (keldax stores the memory
+        # Double precision throughout, as App. B states (twax stores the memory
         # history in float32 by default since 2026-11-25).
         mem_float32=False,
         **extra,

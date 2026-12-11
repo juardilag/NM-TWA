@@ -4,7 +4,7 @@ One atom (quantum Rabi model, omega_z = 0.4 omega_0, kappa = omega_0), solved th
 at each coupling: cavity propagated with its Markovian loss (``explicit``), cavity
 integrated out (``plain``), integrated out with the star-product correction
 (``star``), with the spin-1/2 identity kept on the ensemble (``identity``,
-`keldax.spin_identity`), and with both (``star_identity``), each against the exact Lindblad solution (`exact.py`, qutip). Each row of
+`twax.spin_identity`), and with both (``star_identity``), each against the exact Lindblad solution (`exact.py`, qutip). Each row of
 the output stores the largest and the rms deviation of each form.
 
 Run (one GPU, see ccr_starscan_identity.sbatch):
@@ -29,7 +29,7 @@ BATCH = int(__import__("os").environ.get("SCAN_BATCH", 8_000))
 SEED = 12
 
 
-def _keldax(model, *, engine, star, obs, t_max, traj, identity=False, dt=0.01):
+def _twax(model, *, engine, star, obs, t_max, traj, identity=False, dt=0.01):
     r = sigma_of_t(model, jax.random.key(SEED), engine=engine, obs=obs,
                    t_max=t_max, dt=dt, n_traj=traj, batch_size=BATCH, star=star,
                    identity=identity)
@@ -47,15 +47,15 @@ def three_engines(couplings=(0.6, 1.2, 1.8), obs="sx", t_max=30.0, traj=TRAJ,
     rows = []
     for g in couplings:
         model = Rabi(N=1, w=1.0, Delta=omega_z, g=g, kappa=kappa)
-        t, plain, s_plain = _keldax(model, engine="eliminated", star=False,
+        t, plain, s_plain = _twax(model, engine="eliminated", star=False,
                                   obs=obs, t_max=t_max, traj=traj, dt=dt)
-        _, star, s_star = _keldax(model, engine="eliminated", star=True,
+        _, star, s_star = _twax(model, engine="eliminated", star=True,
                                 obs=obs, t_max=t_max, traj=traj, dt=dt)
-        _, sidt, s_sidt = _keldax(model, engine="eliminated", star=True,
+        _, sidt, s_sidt = _twax(model, engine="eliminated", star=True,
                                 obs=obs, t_max=t_max, traj=traj, identity=True, dt=dt)
-        _, idt, s_idt = _keldax(model, engine="eliminated", star=False,
+        _, idt, s_idt = _twax(model, engine="eliminated", star=False,
                                 obs=obs, t_max=t_max, traj=traj, identity=True, dt=dt)
-        _, expl, s_expl = _keldax(model, engine="explicit", star=False,
+        _, expl, s_expl = _twax(model, engine="explicit", star=False,
                                 obs=obs, t_max=t_max, traj=traj, dt=dt)
         ncut, ref, gap = exact.converged_ncut(
             model.N, model.w, model.Delta, model.g, model.kappa, t, obs,

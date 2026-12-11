@@ -15,7 +15,7 @@ the limit in which the truncated-Wigner equations become the linear Langevin
 equations, so any disagreement beyond Monte-Carlo error at large N and moderate
 ``delta`` is a bug in the sampled calculation, never "TWA error".
 
-This is deliberately *not* built on keldax. keldax integrates trajectories; this
+This is deliberately *not* built on twax. twax integrates trajectories; this
 solves a linear response problem, and pretending otherwise would be dressing up
 matrix inversion as a simulation.
 
@@ -34,7 +34,7 @@ In the doubled basis ``V = (a, a*, b, b*)`` the Langevin equations read
 
 and diagonal noise ``N = diag(kappa, kappa, S(w), S(-w))``. Then
 ``<a a*> = INT dw/2pi [P^-1 N P^-dag]_11`` and ``<a^dag a>`` is that minus 1/2 --
-the same symmetric-ordering 1/2 as everywhere else in keldax.
+the same symmetric-ordering 1/2 as everywhere else in twax.
 
 Two grids do the work, both logarithmic, because everything here is scale-free
 near the transition: the bath's ``w^s`` structure at low frequency, and the soft
@@ -46,7 +46,7 @@ from __future__ import annotations
 
 import jax.numpy as jnp
 
-from keldax.backend import COMPLEX, REAL
+from twax.backend import COMPLEX, REAL
 
 from dicke import Dicke
 
@@ -97,7 +97,7 @@ def self_energy(model: Dicke, omega, grid):
     )
 
     # Chunked: the (n_omega, n_nodes) matrix is the memory hazard here, exactly as
-    # in keldax's own kernel quadrature.
+    # in twax's own kernel quadrature.
     parts = []
     for lo in range(0, omega.shape[0], 256):
         w = omega[lo : lo + 256]
@@ -111,14 +111,14 @@ def self_energy(model: Dicke, omega, grid):
 
 
 def noise_psd(model: Dicke, omega, W: float = jnp.inf):
-    r"""``S(w) = pi J(w) coth((w - mu)/2T) theta(w)``, the FDT pairing keldax uses.
+    r"""``S(w) = pi J(w) coth((w - mu)/2T) theta(w)``, the FDT pairing twax uses.
 
     **One-sided.** An RWA bath absorbs and emits through ``b`` and ``b^dag``
     separately, so its spectrum has support only at ``w > 0`` -- which is also what
     keeps ``S >= 0``. Dropping the ``theta`` does not merely add a harmless term:
     ``coth`` is odd, so ``S(-w)`` comes back *negative*, and since the integrand
     weights it by ``|P^-1|^2 >= 0`` the result is a photon number biased low by
-    ~10% here. `keldax.bath.noise_psd` avoids this by construction, its ``gamma``
+    ~10% here. `twax.bath.noise_psd` avoids this by construction, its ``gamma``
     being one-sided already; this file re-derives the pair and so has to say it.
     """
     w = jnp.asarray(omega, dtype=REAL)

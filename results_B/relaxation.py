@@ -22,7 +22,7 @@ import time
 import jax
 import numpy as np
 
-import keldax
+import twax
 import dicke_fdr as m
 from dicke_fdr import Case
 
@@ -41,13 +41,13 @@ def run(phase, t_end, n_traj, batch, seed, mem=MEM, classical=False, noiseless=F
     kw = dict(dt=dt, n_steps=n_steps, baths=case.bath(mem),
               mem_window=int(round(mem / dt)), save_every=every,
               observables={"A": m.observable(case)},
-              project=keldax.renormalize("spin"),
+              project=twax.renormalize("spin"),
               mem_float32=False)   # double-precision memory history, as the data were made
     per = []
     t0 = time.time()
     for b in range(int(np.ceil(n_traj / batch))):
         sk, nk = jax.random.split(jax.random.fold_in(jax.random.PRNGKey(seed), b))
-        r = keldax.solve(f, m.initial_state(sk, case, batch), args=0.0, key=nk, **kw)
+        r = twax.solve(f, m.initial_state(sk, case, batch), args=0.0, key=nk, **kw)
         per.append(np.asarray(r.expect["A"]))
         print(f"  {phase} batch {b + 1}  {time.time() - t0:.0f}s", flush=True)
     per = np.array(per)

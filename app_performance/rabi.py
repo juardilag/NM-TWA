@@ -20,10 +20,10 @@ Two engines, the same physics
                    B^x(t) = xi(t) - INT_0^t Sigma^R(t - s) S^x_tot(s) ds
                    Sigma^R(tau) = 2 g_N^2 e^{-kappa tau} sin(w tau)
 
-               which is `keldax.solve`'s bath term verbatim. The state loses the
+               which is `twax.solve`'s bath term verbatim. The state loses the
                cavity entirely; the memory kernel *is* the eliminated mode.
 
-**Why this bath needs `keldax.Bath`'s explicit (kernel, noise_spectrum) pair.** The
+**Why this bath needs `twax.Bath`'s explicit (kernel, noise_spectrum) pair.** The
 noise left behind is stationary,
 
     C(tau) = g_N^2 e^{-kappa tau} cos(w tau),
@@ -53,8 +53,8 @@ from dataclasses import dataclass
 import jax
 import jax.numpy as jnp
 
-import keldax
-from keldax import REAL
+import twax
+from twax import REAL
 
 
 @dataclass(frozen=True)
@@ -67,7 +67,7 @@ class Rabi:
             ``w * t`` and ``g / w``.
         Delta: Atomic splitting.
         g: Collective coupling; the per-atom coupling is ``g / sqrt(N)``.
-        kappa: Cavity *amplitude* decay rate. keldax damps at ``kappa_twax / 2``,
+        kappa: Cavity *amplitude* decay rate. twax damps at ``kappa_twax / 2``,
             hence the factor of two in `cavity_bath`.
     """
 
@@ -97,11 +97,11 @@ class Rabi:
         return Rabi(**{**self.__dict__, **kw})
 
 
-def cavity_bath(model: Rabi) -> keldax.Bath:
+def cavity_bath(model: Rabi) -> twax.Bath:
     """Markovian cavity loss -- the *only* bath in the problem."""
-    return keldax.Bath(
-        keldax.bath.annihilation("cavity"),
-        keldax.flat(2.0 * model.kappa),   # keldax damps at kappa_twax / 2
+    return twax.Bath(
+        twax.bath.annihilation("cavity"),
+        twax.flat(2.0 * model.kappa),   # twax damps at kappa_twax / 2
         T=0.0,
         rwa=True,
         markovian=True,
@@ -109,7 +109,7 @@ def cavity_bath(model: Rabi) -> keldax.Bath:
     )
 
 
-def eliminated_bath(model: Rabi, star: bool = False) -> keldax.Bath:
+def eliminated_bath(model: Rabi, star: bool = False) -> twax.Bath:
     r"""The same cavity, integrated out: a memory kernel on ``S^x_tot``.
 
     Built from the explicit ``(kernel, noise_spectrum)`` pair rather than a
@@ -120,7 +120,7 @@ def eliminated_bath(model: Rabi, star: bool = False) -> keldax.Bath:
     Args:
         model: Parameters.
         star: Turn on the star-product correction to the memory
-            (`keldax.bath.Coupling.self_overlap`). **Only legitimate at ``N = 1``.**
+            (`twax.bath.Coupling.self_overlap`). **Only legitimate at ``N = 1``.**
             The memory contracts an operator bilinear ``A(t) A(t')``, not a product
             of symbols; for a single spin-1/2 with Pauli-linear ``A`` the component
             of ``A(t')`` along ``A`` is a c-number and contributes nothing, so
@@ -155,8 +155,8 @@ def eliminated_bath(model: Rabi, star: bool = False) -> keldax.Bath:
         return gN2 * (k / ((x - w) ** 2 + k**2) + k / ((x + w) ** 2 + k**2))
 
     field = (0.0, 0.0, model.Delta) if star else None
-    return keldax.Bath(
-        keldax.bath.spin("x", "spin", collective=True, field=field),
+    return twax.Bath(
+        twax.bath.spin("x", "spin", collective=True, field=field),
         T=0.0,
         rwa=False,                      # real A = S^x_tot, real noise
         kernel=kernel,
@@ -270,11 +270,11 @@ def initial_state(key, model: Rabi, n_traj: int, *, cavity: bool,
         direction = jnp.tile(jnp.array([1.0, 0.0, 0.0], dtype=REAL), (model.N, 1))
         length = 0.5
     state = {"spin": (
-        keldax.spin_discrete(k_spin, n_traj, direction, units="spin")
+        twax.spin_discrete(k_spin, n_traj, direction, units="spin")
         if sampler == "discrete"
-        else keldax.spin_continuous(k_spin, n_traj, direction, spin=length))}
+        else twax.spin_continuous(k_spin, n_traj, direction, spin=length))}
     if cavity:
-        state["cavity"] = keldax.boson_continuous(k_cav, n_traj, 0.0)
+        state["cavity"] = twax.boson_continuous(k_cav, n_traj, 0.0)
     return state
 
 

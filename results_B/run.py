@@ -1,7 +1,7 @@
 r"""Driver: one waiting time -> ``S(w)``, ``chi''(w)``, and the trace ``<A>(t)``.
 
 Everything expensive happens here, in batches, because the two-time estimator
-needs the *ensemble* and not just its mean. `keldax.solve` will batch internally,
+needs the *ensemble* and not just its mean. `twax.solve` will batch internally,
 but it concatenates the states afterwards, which is precisely what does not fit:
 a 650-unit run saved every 0.2 units is 3250 snapshots, and at 4x10^5
 trajectories that is 400 GB of ensemble no matter how it is scheduled. So the
@@ -26,7 +26,7 @@ plausible wrong answer:
 
 Origins are averaged only over the window *after* the kick. Before it the state
 is a different state -- that is the whole point of a waiting time -- and letting
-`keldax.reduce.correlation` average over the full record would silently mix them.
+`twax.reduce.correlation` average over the full record would silently mix them.
 
 Run:  python run.py --help
 """
@@ -40,8 +40,8 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-import keldax
-from keldax import reduce as red
+import twax
+from twax import reduce as red
 
 import dicke_fdr as m
 from dicke_fdr import PROBES, Case
@@ -172,7 +172,7 @@ def measure(
     A = m.observable(case)
     solve_kw = dict(
         dt=dt, n_steps=n_steps, baths=bath, mem_window=int(round(mem_time / dt)),
-        save_every=save_every, observables={"A": A}, project=None if case.linear else keldax.renormalize("spin"),
+        save_every=save_every, observables={"A": A}, project=None if case.linear else twax.renormalize("spin"),
         mem_float32=False,   # double-precision memory history, as the data were made
     )
 
@@ -189,8 +189,8 @@ def measure(
             jax.random.PRNGKey(seed), b))
         z0 = m.initial_state(state_key, case, size)
 
-        ref = keldax.solve(f, z0, args=0.0, key=noise_key, save_states=True, **solve_kw)
-        kick = keldax.solve(f, z0, args=eps, key=noise_key, **solve_kw)
+        ref = twax.solve(f, z0, args=0.0, key=noise_key, save_states=True, **solve_kw)
+        kick = twax.solve(f, z0, args=eps, key=noise_key, **solve_kw)
 
         window = jax.tree.map(lambda leaf: leaf[i_kick:], ref.states)
         sliced = red.Result(times=ref.times[i_kick:], states=window, n_traj=size)

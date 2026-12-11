@@ -34,20 +34,24 @@ supports (`sec:thermalization`, `eq:gap`, `fig:fdr`, `app:checks`, `tab:settings
 
 ## How the ratio is read
 
-All cells are at N = 128, T = 0.3 ω₀ (except the temperature scan), γ = 0.1, s = 1/2,
-g = 0.4 ω₀ (normal) or 2.0 ω₀ (superradiant), with ω_c = 2 ω₀ for the bath on the atoms
-and ω_c = ω₀ for the bath on the cavity. Each data family has four seeds (`_s101` to
+Fig. 4 is at N = 512, with g = 0.4 ω₀ (normal) or 1.2 ω₀ (superradiant), eight seeds
+(`_s101` to `_s808`) and 1000 to 4000 trajectories per seed (files `f6_*`). The other cells,
+which `paper_numbers.py` reads, are at N = 128 and g = 0.4 ω₀ or 2.0 ω₀.
+
+All cells are at T = 0.3 ω₀ (except the temperature scan), γ = 0.1 and s = 1/2, with ω_c = 2 ω₀ for the bath on the atoms
+and ω_c = ω₀ for the bath on the cavity. Each N = 128 data family has four seeds (`_s101` to
 `_s404`) of 8000 trajectories, dt = 0.01/ω₀ and τ_mem = 60/ω₀ unless noted.
 
 - Data floors. `fdr_spectra.series` keeps only frequencies where the seed-averaged S_O is
   above 2 % of its maximum (normal phase) or 5 % (superradiant cells), and drops every
   frequency where a single seed has S_O ≤ 0.
 - Windows. The normal-phase cells are read over ω = 0.18–2 ω₀. The superradiant cells are
-  read only around their polariton: a_x over ω = 0.6–2 ω₀ in Fig. 4 and at the peak in
-  0.8–2.6 ω₀ in `paper_numbers.py`, σ^x over 3.4–5.2 ω₀ (around ω₊ = 4.31 ω₀).
+  read only around their polariton: in Fig. 4 a_x over ω = 0.6–1.4 ω₀ and σ^x over
+  1.6–3.4 ω₀ (ω₋ = 0.81 ω₀, ω₊ = 1.86 ω₀), and at g = 2 ω₀ in `paper_numbers.py` a_x at the peak
+  in 0.8–2.6 ω₀ and σ^x in 3.4–5.2 ω₀ (ω₊ = 4.31 ω₀).
 - Fig. 4(b) draws a subset of these points: nine per normal-phase cell and three across
   each superradiant peak. The printed statistics use all of them.
-- Error bars are the standard error across the four seeds.
+- Error bars are the standard error across the seeds.
 
 ## Data
 
@@ -57,10 +61,11 @@ FN = `paper_numbers.py`, F4 = `figure_4.py`.
 
 | Files | Content | Made by | Read by | Used for |
 |---|---|---|---|---|
-| `t030_uspcn_*`, `t030_uspnn_*` | atomic bath, a_x and σ^x, normal phase, t_w = 1200 | `--where spin --probe {cavity,sx} --phase normal --N 128 --temp 0.30 --omega-c 2 --eps {0.2,0.5} --t-p 1200 --window 500 --tau-max 400 --w-max 3` | F4, FN | Fig. 4; normal phase within 0.015 of tanh |
-| `t030_uspcs_tp4800_*` | atomic bath, a_x, superradiant, t_w = 4800 | `--where spin --probe cavity --phase superradiant --N 128 --temp 0.30 --omega-c 2 --eps 0.2 --w-max 3 --tau-max 400 --window 500 --t-p 4800` | F4, FN | Fig. 4; excess at the lower polariton |
+| `f6_{ax,sx}_n_N512_*`, `f6_{ax,sx}_s_g1.2_N512_*` | atomic bath, a_x and σ^x, N = 512, normal (g = 0.4, t_w = 1200) and superradiant (g = 1.2, mean-field start, t_w = 4800) | `ccr_fdr6.sbatch` | F4, FN | Fig. 4 |
+| `t030_uspcn_*`, `t030_uspnn_*` | atomic bath, a_x and σ^x, normal phase, t_w = 1200 | `--where spin --probe {cavity,sx} --phase normal --N 128 --temp 0.30 --omega-c 2 --eps {0.2,0.5} --t-p 1200 --window 500 --tau-max 400 --w-max 3` | FN | checks at N = 128 |
+| `t030_uspcs_tp4800_*` | atomic bath, a_x, superradiant, t_w = 4800 | `--where spin --probe cavity --phase superradiant --N 128 --temp 0.30 --omega-c 2 --eps 0.2 --w-max 3 --tau-max 400 --window 500 --t-p 4800` | FN | excess at the lower polariton |
 | `t030_uspcs_tp{19200,38400}_*` | the same after t_w = 19200 and 38400 | as above with `--t-p TP` | FN | eightfold waiting time |
-| `tsw_T030_tp4800_*` | atomic bath, σ^x, superradiant, t_w = 4800 | `--where spin --probe sx --phase superradiant --temp 0.30 --omega-c 2 --N 128 --eps 0.5 --window 500 --tau-max 80 --d-tau 0.2 --w-max 8 --t-p 4800` | F4, FN | Fig. 4; Eq. (gap) |
+| `tsw_T030_tp4800_*` | atomic bath, σ^x, superradiant, t_w = 4800 | `--where spin --probe sx --phase superradiant --temp 0.30 --omega-c 2 --N 128 --eps 0.5 --window 500 --tau-max 80 --d-tau 0.2 --w-max 8 --t-p 4800` | FN | Eq. (gap) |
 | `tsw_T{120,0849,0424,0212,015}_tp4800_*`, `nscan_N128_*` | the same at T = 1.2, 0.8485, 0.4243, 0.2121, 0.15 and 0.6 ω₀ | as `tsw_T030` with `--temp T`; the three intermediate T by `ccr_tsweep.sbatch`. `nscan_N128` has 4000 trajectories per seed | FN | temperature scan, ω₊/2T = 1.8–14.4 |
 | `c030_{base,dt0005,mem150,N256}_*` | the Eq. (gap) cell rerun with the current library, and with dt = 0.005, τ_mem = 150, N = 256 | `ccr_conv030.sbatch` (tasks 0–15) | FN | dt, τ_mem and N checks |
 | `tsw_T030_tp4800_eps025_*` | the Eq. (gap) cell with the pulse strength halved to 0.25 | `ccr_converge.sbatch` (tasks 4–7) | FN | pulse check |
@@ -77,10 +82,10 @@ FN = `paper_numbers.py`, F4 = `figure_4.py`.
 drift at each dt can be compared with the text.
 
 Library versions. The Fig. 4 cells, the temperature scan, `t030_*` and the `relax*` runs
-were made with this library under its earlier name, twax. The checks `c030_*`, `d_*`,
-`d2_*`, `f3_*`, `leak_cl` and `t030_ucsxs_tp4800_dt0005` were made with keldax. The rerun
-`c030_base` (keldax) gives 1.005 ± 0.006 for the cell whose production run
-(`tsw_T030_tp4800`, twax) gives 1.002 ± 0.004. All runs keep the memory history in double
+were made with earlier versions of twax. The checks `c030_*`, `d_*`, `d2_*`, `f3_*`,
+`leak_cl` and `t030_ucsxs_tp4800_dt0005` were made later, while the library was called
+keldax. The later rerun `c030_base` gives 1.005 ± 0.006 for the cell whose production run
+(`tsw_T030_tp4800`) gives 1.002 ± 0.004. All runs keep the memory history in double
 precision (`mem_float32=False` in the current code). Files made before `run.py` recorded
 `dt`, `mem_time` and `omega_c` were run at dt = 0.01, τ_mem = 60 and the ω_c above.
 
@@ -90,7 +95,7 @@ Read the cluster notes in the [root README](../README.md#rerunning-the-simulatio
 first. The `ccr_*.sbatch` files are the jobs as they were run on our cluster: their
 Slurm account and partition, the virtual environment `~/envs/fdr` and the library
 checkouts they put on `PYTHONPATH` (`$HOME/twax_f3dt`, `$HOME/keldax_conv030/src`,
-`$HOME/keldax_rev`) are ours. Replace them with your own and with the installed keldax.
+`$HOME/keldax_rev`) are ours. Replace them with your own and with the installed twax.
 Some jobs have array tasks whose outputs are not shipped, since the paper does not use
 them. Each job asks for one GPU per task, runs in the folder it is submitted from
 (except `ccr_ucsxs_dt.sbatch`, which changes to a fixed path) and writes to `data/`.

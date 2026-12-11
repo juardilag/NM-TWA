@@ -1,10 +1,10 @@
 """Usage: python check_quasienergy_gaps.py DS (0.0, 0.5 or 1.0). Near-degenerate Floquet quasienergies vs decay rates, LMG N=64, D=0.3, the delta_scan grid."""
 import os, sys, glob, numpy as np
-sys.path.insert(0, os.path.expanduser('~/keldax/NM-TWA-paper/results_C'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 DS = float(sys.argv[1]); os.environ['DS'] = str(DS)
 import delta_scan as ds, axis_x, check_secular_artefact as cs
 from scipy.sparse.csgraph import connected_components
-D = os.path.expanduser('~/keldax/NM-TWA-paper/results_C/data/delta_scan')
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'delta_scan')
 Ws = sorted(float(f.split('_W')[1][:-4]) for f in glob.glob(f'{D}/margin_N64_S{DS:.2f}_D0.30_W*.npy'))
 out = []
 for w in Ws:

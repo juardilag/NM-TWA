@@ -4,7 +4,7 @@ r"""Figure 2 (fig:rabi): Dicke model with Markovian cavity loss, cavity integrat
     Gaussian sampling.
 (b) N = 1 (quantum Rabi model), omega_z = 0.4 omega_0, <sigma^x(t)> at
     g = 0.6, 1.2, 1.8 (g_c = 0.89), discrete sampling plus the star-product
-    correction and the spin-1/2 identity (keldax.spin_identity).
+    correction and the spin-1/2 identity (twax.spin_identity).
 kappa = omega_0 in both. NM-TWA (rabi_run.py) against the exact Lindblad
 solution (rabi_exact.py, qutip).
 
@@ -91,7 +91,7 @@ def curves():
 
 
 def compute_curve(index):
-    """One keldax curve plus its exact reference, cached.
+    """One twax curve plus its exact reference, cached.
 
     ``exact`` is imported here rather than at module scope: it needs qutip, this
     module's constants and cache helpers are imported by scripts that run where
@@ -120,7 +120,7 @@ def compute_curve(index):
         panel["N"], 1.0, panel["Delta"], g, panel.get("kappa", 1.0), t, panel["obs"],
         panel["ncut"], tol=1e-4)
     _store(f"exact_{name}", np.stack([t, curve]))
-    print(f"{name}: keldax {got['seconds']:.0f}s, exact ncut={ncut} (gap {gap:.1e})",
+    print(f"{name}: twax {got['seconds']:.0f}s, exact ncut={ncut} (gap {gap:.1e})",
           flush=True)
 
 

@@ -105,6 +105,11 @@ for pat, lab in (("t030_uspcs_tp4800", "+x start, t_w 4800"),
                  ("f3_lin_tp4800", "mean-field start, linearized, t_w 4800")):
     show("sec:thermalization, app:checks", f"chi''/S of a_x at omega_-, {lab}", lower(pat))
 
+# --- Fig. 4 superradiant cells (N = 512, g = 1.2): the ratio at each polariton ----------
+for (pat, key, win, floor, _), lab in zip(fs.FIG4[2:], ("omega_-", "omega_+")):
+    x, y, e, n = peak(pat, win, floor)
+    show("fig:fdr", f"chi''/S of {key} at {lab}", f"{y:.4f} +- {e:.4f} ({n} seeds; w/2T = {x:.3f}, tanh {np.tanh(x):.4f})")
+
 # --- bath on the cavity, superradiant phase -------------------------------------------
 for pat in ("t030_ucavs_s*", "t030_ucavs_dt0005_s*", "t030_ucavs_dt00025_s*"):
     x, y, e, n = peak(pat, fs.LOWER, fs.FLOOR)

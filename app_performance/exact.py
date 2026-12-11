@@ -8,7 +8,7 @@ ncut`` rather than ``2^N x ncut``. At ``N = 30`` that is 31 x ncut, which is why
 
 Deliberately independent of `rabi.py`: it builds ``H`` and the collapse operator
 from the parameters directly, so a sign or a factor of two that is wrong in the
-keldax model cannot be wrong in the same way here.
+twax model cannot be wrong in the same way here.
 """
 from __future__ import annotations
 

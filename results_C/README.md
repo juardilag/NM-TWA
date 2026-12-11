@@ -55,7 +55,7 @@ PYTHONPATH=.:.. python crit_levels.py    # level spacings and thermal plateau qu
 | `approx_check.py` | bath correlation time, and Redfield growth and decay rates against the coupling (app:lmg). Results below |
 | `growmode.py` | structure of the growing Redfield mode in the Floquet basis (app:lmg). Results below |
 | `lmg.py` | model, bath and NM-TWA equations of motion (`Case`, `Drift`) |
-| `run.py` | NM-TWA runs through keldax (`twa_run`), bath matching (`structured`), dt and τ_mem |
+| `run.py` | NM-TWA runs through twax (`twa_run`), bath matching (`structured`), dt and τ_mem |
 | `exact.py` | Floquet basis, initial state, bath spectrum, secular Floquet–Lindblad equation |
 | `check_secular_artefact.py` | Floquet Redfield equation integrated in time to its periodic state (`floquet`, `steady`) |
 | `heom_flank.py` | exponential fit of the bath correlation function for HEOM (`bath_terms`) |
@@ -93,9 +93,9 @@ to 8 in steps of 0.25 (69 points). HEOM is on a coarser grid. NM-TWA is on a fin
 ## How the runs were made
 
 The `ccr_*.sbatch` files are the jobs as they were run on our Slurm cluster. Their
-account, partition, environment (`source ~/envs/fdr/bin/activate`) and keldax checkout
+account, partition, environment (`source ~/envs/fdr/bin/activate`) and twax checkout
 (`PYTHONPATH=$HOME/keldax_lmgx/src`) are site-specific. Replace them with your own
-environment and a pip-installed keldax.
+environment and a pip-installed twax.
 
 The GPU jobs call `delta_scan.py` from a heredoc. They set `DS` (Δ_s), the output
 folder `d.OUT` and the run length `d.T_CRIT` (3200, or 6400 for the run-length check),
@@ -104,9 +104,9 @@ delta_scan.py cpu 64 0.3 W...` with `DS` set. From the command line, `DS=1.0 pyt
 delta_scan.py twa 64 0.3 3.0` repeats a production point into `crit_T3200/`. An
 existing file is skipped, so move it away first.
 
-The data were produced with an earlier keldax version. Since keldax 0.9.0 keeps the
+The data were produced with an earlier twax version. Since twax 0.9.0 keeps the
 memory history in single precision by default, `run.py` now passes `mem_float32=False`
-to `keldax.solve`. This restores the double precision the paper states. At N = 8 the
+to `twax.solve`. This restores the double precision the paper states. At N = 8 the
 two settings differ by about 1e-7 relative.
 
 ## Parameter exploration before the production settings
