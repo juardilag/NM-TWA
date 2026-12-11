@@ -4,7 +4,7 @@ This folder reproduces Fig. 6 (`fig:persp`) and the numbers of App. B (`app:cavi
 the quantum Rabi model (one atom, ω_z = 0.4 ω₀, κ = ω₀) simulated by NM-TWA with the
 cavity propagated together with the atom, with the cavity integrated out, and with the
 cavity integrated out plus the star-product correction (trajectory part alone, and
-trajectory plus ensemble part, `keldax.spin_identity`, App. A 3), against the exact
+trajectory plus ensemble part, `twax.spin_identity`, App. A 3), against the exact
 Lindblad solution, at
 g = 0.6, 1.2 and 1.8 ω₀, and the scan of the deviation over 13 couplings.
 
@@ -32,11 +32,12 @@ deviation without the correction up to 3.2 ω₀ (see the general coupling scan 
 | `rabi.py`, `run.py` | model and NM-TWA with the cavity propagated or integrated out |
 | `exact.py` | exact Lindblad reference (qutip), converged in the photon-number cutoff |
 | `star_scan.py` | coupling scan |
+| `batch_check.py` | independent batches of 1000 to 16000 trajectories: true against drawn standard error, agreement between batch sizes (App. D 2). `--report` prints from `data/batch_check.npz`; without it, simulates on one GPU (about an hour) |
 | `ccr_starscan_identity.sbatch` | cluster job for the coupling scan (`star_scan_identity.json`) |
 
 ## Data
 
-The file names start with `twax_`, the earlier name of the library.
+The file names start with `twax_`, the name of the library.
 
 | File | Content | Made by | Read by |
 |---|---|---|---|
