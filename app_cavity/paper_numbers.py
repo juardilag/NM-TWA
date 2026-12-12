@@ -101,3 +101,14 @@ for f in sorted(glob.glob(os.path.join(HERE, "data", "star_general", "star_scan_
         print("   g     uncorrected  trajectory part  both parts")
         for a, x, y, z in zip(g, P, S, B):
             print(f"  {a:4.1f}   {x:.4f}       {y:.4f}           {z:.4f}")
+
+# --- Fig. 6(b) and App. B: converged scan (dt 0.01 for g <= 2.8, dt 0.0025 above) ------------
+rows = json.load(open(os.path.join(HERE, "data", "star_general", "star_scan_converged_k1.0_w0.4.json")))["engines"]
+g = np.array([r["g"] for r in rows]); gc = g[0] / rows[0]["g_over_gc"]
+P, B = (np.array([r[k][0] for r in rows]) for k in ("plain", "star_identity"))
+cb = _cross(g, B - P)
+print(f"[app:cavity, fig:persp] converged: both parts below uncorrected at all g <= 2.8 (drawn): "
+      f"{bool(np.all(B[g <= 2.8] < P[g <= 2.8]))}; first above at g = {cb:.2f} omega_0 = {cb / gc:.2f} g_c")
+print("   g     uncorrected  both parts   (converged)")
+for a, x, z in zip(g, P, B):
+    print(f"  {a:4.1f}   {x:.4f}       {z:.4f}")

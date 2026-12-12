@@ -18,6 +18,8 @@ from prxstyle import ONE_COLUMN, FONT, ORDER, GREY, PANEL_LETTER  # noqa: E402
 
 DATA = os.path.join(HERE, "data")
 OUT = os.path.join(HERE, "figures", "figure_6.pdf")
+SCAN = "star_scan_converged_k1.0_w0.4.json"   # panel (b): dt 0.01 up to 2.8, dt 0.0025 from 3.2 (12-11)
+G_MAX = 2.8   # panel (b) ends at 3.1 g_c, where all points have the settings of Fig. 2(b) (author, 12-11)
 GS = (0.6, 1.2, 1.8)   # the couplings of Fig. 2(b)
 G_COLOUR = dict(zip(GS, ORDER))   # same colours as Fig. 2(b)
 X_LO = 0.0
@@ -36,7 +38,8 @@ CELLS = (
 
 # The propagated cavity is the same stochastic process as the integrated-out one
 # without the correction (App. B), so it is computed but not drawn (author).
-SHOWN = CELLS[1:]
+# The trajectory part alone (CELLS[2]) is computed but not drawn either (author, 12-11).
+SHOWN = (CELLS[1], CELLS[3])
 
 
 def name(cell, g):
@@ -125,18 +128,19 @@ def plot():
               borderaxespad=0.2, labelspacing=0.12, columnspacing=0.6)
     import json
     rows = json.load(open(os.path.join(DATA, "star_general",
-                                       "star_scan_general_k1.0_w0.4.json")))["engines"]
+                                       SCAN)))["engines"]
+    rows = [r for r in rows if r["g"] <= G_MAX]
     g = np.array([r["g"] for r in rows])
-    for key, ls in (("plain", "--"), ("star", ":"), ("star_identity", "-")):
+    for key, ls in (("plain", "--"), ("star_identity", "-")):
         bx.plot(g, [r[key][0] for r in rows], ls, color=GREY, lw=1.3, marker="o", ms=2.5)
     gc = rows[0]["g"] / rows[0]["g_over_gc"]
     bx.axvline(gc, color=GREY, lw=0.6, alpha=0.6)
-    bx.text(gc + 0.06, 0.40, r"$g_c$", va="top")
+    bx.text(gc + 0.06, 0.19, r"$g_c$", va="top")
     bx.set_xlim(0, g.max())
-    bx.set_ylim(0, 0.42)
+    bx.set_ylim(0, 0.2)
     bx.set_xlabel(r"$g/\omega_0$")
     bx.set_ylabel(r"$|\delta\langle\hat\sigma^x\rangle|_{\max}$")
-    bx.set_yticks([0, 0.2, 0.4])
+    bx.set_yticks([0, 0.1, 0.2])
     bx.grid(True, lw=0.5, alpha=0.2)
     bx.set_axisbelow(True)
     for k, a in enumerate((ax, bx)):

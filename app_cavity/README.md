@@ -3,8 +3,8 @@
 This folder reproduces Fig. 6 (`fig:persp`) and the numbers of App. B (`app:cavity`):
 the quantum Rabi model (one atom, ω_z = 0.4 ω₀, κ = ω₀) simulated by NM-TWA with the
 cavity propagated together with the atom, with the cavity integrated out, and with the
-cavity integrated out plus the star-product correction (trajectory part alone, and
-trajectory plus ensemble part, `twax.spin_identity`, App. A 3), against the exact
+cavity integrated out plus the star-product correction (memory term minus its part
+along S^x(t), plus the moment shift `twax.spin_identity`; Sec. III A), against the exact
 Lindblad solution, at
 g = 0.6, 1.2 and 1.8 ω₀, and the scan of the deviation over 13 couplings.
 
@@ -41,7 +41,7 @@ The file names start with `twax_`, the name of the library.
 
 | File | Content | Made by | Read by |
 |---|---|---|---|
-| `data/twax_star_g{0.6,1.2,1.8}_{explicit,memory_plain,memory_star}.npy` | Fig. 6, NM-TWA with the cavity propagated (not drawn, used for the agreement), integrated out, and integrated out with the correction. (t, mean, standard error), 1.2 × 10⁵ trajectories | `figure_6.py --compute` (one GPU, minutes) | `figure_6.py`, `paper_numbers.py` |
+| `data/twax_star_g{0.6,1.2,1.8}_{explicit,memory_plain,memory_star}.npy` | Fig. 6, NM-TWA with the cavity propagated (not drawn, used for the agreement), integrated out (dashed), and integrated out with the trajectory part of the correction alone (not drawn since 2026-12-11). (t, mean, standard error), 1.2 × 10⁵ trajectories | `figure_6.py --compute` (one GPU, minutes) | `figure_6.py`, `paper_numbers.py` |
 | `data/exact_star_g{0.6,1.2,1.8}.npy` | Fig. 6, exact solution | `figure_6.py --compute` (qutip on a CPU, minutes) | the same |
 | `data/twax_star_g{0.6,1.2,1.8}_memory_staridt.npy` | Fig. 6, integrated out with the correction and the identity, solid lines | `figure_6.py --compute` | `figure_6.py`, `paper_numbers.py` |
 | `star_scan_identity.json` | largest and rms deviation from the exact solution at 13 couplings g = 0.2 to 3.0 ω₀ (0.22 to 3.35 g_c), 6 × 10⁴ trajectories, for the forms cavity propagated, integrated out, integrated out with the trajectory part of the correction (`star`), with the ensemble part (`identity`) and with both (`star_identity`) | `ccr_starscan_identity.sbatch` (`star_scan.py --part engines`), one GPU, 12 min | `paper_numbers.py` |
@@ -80,3 +80,14 @@ separately, because the vacuum is the stationary state of the damped cavity.
 The trajectory part alone first exceeds plain at 2.57, 2.27, 2.82, 2.60, 3.10 g_c (same order of cases); both parts
 first exceed plain at 3.72, 3.05, never, 4.69, 3.08 g_c, so they stay below plain up to at least 2.5 g_c in every case.
 Fig. 6(b) plots the (1, 0.4) case: both parts <= 0.0052 for g <= 0.8 omega_0, plain 0.123 at 0.8. `data/star_general/k*_w*.json` (no prefix) are earlier local runs at 20000 trajectories.
+
+## Strong-coupling time step (App. B, Fig. 6(b))
+
+Above about 3 omega_0 the uncorrected and propagated-cavity runs are not converged at dt = 0.01
+(plain 0.137 at 5 omega_0 falls to 0.014 at dt = 0.0025); the corrected run is. Runs at g = 2.2-5.0:
+`star_scan_fine_k1.0_w0.4.json` (dt 0.01), `star_scan_dt0.005{a,b}_*`, `star_scan_dt0.0025_*` (local, 60000
+trajectories) and `star_scan_dt0.00125_g*_*` (`ccr_starscan_dt.sbatch`, job 27122429; agrees with dt 0.0025
+within about 0.01). `star_scan_converged_k1.0_w0.4.json` merges the general scan (dt 0.01) for g <= 2.8 with
+dt 0.0025 for g >= 3.2. Fig. 6(b) draws it up to g = 2.8 omega_0 (3.1 g_c, author 2026-12-11), where every point
+has the settings of Fig. 2(b); the crossing near 3.2 omega_0 (3.6 g_c), quoted in App. B as "in further runs
+with a smaller time step", comes from the same file. `paper_numbers.py` prints both.
