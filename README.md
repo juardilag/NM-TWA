@@ -29,7 +29,7 @@ in parentheses.
 | [`results_A/`](results_A/) | Fig. 2 (`fig:rabi`), Sec. III A (`sec:dicke_cavity`); Fig. 3 (`fig:exponents`), Sec. III B 1; their paragraphs of App. D 2 (`app:checks`) and rows of Table II (`tab:settings`) |
 | [`results_B/`](results_B/) | Fig. 4 (`fig:fdr`), Sec. III B 2 (`sec:thermalization`); its paragraph of App. D 2 and row of Table II |
 | [`results_C/`](results_C/) | Fig. 5 (`fig:methods`), Sec. III C; App. C (`app:lmg`) with Fig. 7 (`fig:lmgsub`) and Table I (`tab:lmg`); its paragraph of App. D 2 and row of Table II |
-| [`app_spin/`](app_spin/) | the lowering-operator statement of App. A 3 (`app:spin`), not shown in the paper |
+| [`app_spin/`](app_spin/) | lowering-operator test of the removed appendix "Spins one-half" (`app:spin`, cut 2026-12-11); nothing in the paper rests on it |
 | [`app_cavity/`](app_cavity/) | Fig. 6 (`fig:persp`), App. B (`app:cavity`); the batch-size check of App. D 2 |
 | [`app_performance/`](app_performance/) | Fig. 8 (`fig:cost`), App. D 3 (`app:cost`) |
 
@@ -97,6 +97,73 @@ regenerated figures are identical to the shipped ones (up to sub-pixel text plac
 with other matplotlib versions). The second prints, folder by
 folder, the numbers the paper quotes, each labelled with the paper item (LaTeX label)
 it supports.
+
+## Convergence
+
+This section was an appendix of the paper (App. D 2, removed from the manuscript on
+2026-12-11). It is kept here as the record of the settings and checks behind each figure.
+
+| Fig. | trajectories | dt | τ_mem | ω_max | nodes |
+|---|---|---|---|---|---|
+| 2 | 1.2×10⁵ | 0.01/ω₀ | whole run | 200 κ | 2×10⁵ |
+| 3 | 400 | 0.02/ω_z | 300/ω_z | 20 ω_z | 10⁵ |
+| 4 | ≤ 8×4000 | 0.01/ω₀ | 60/ω₀ | 30 ω_c | 100 ω_max τ_mem |
+| 5 | 4000 | 0.02/U | 30/U | 150 U | 4.5×10⁵ |
+
+The columns give the number of trajectories, the time step dt, the memory cutoff τ_mem,
+the frequency ceiling ω_max and the number of nodes of the midpoint quadrature of the
+frequency integrals. Fig. 6(a) uses the settings of Fig. 2(b); Fig. 6(b) uses 6×10⁴
+trajectories with the same dt, up to g = 2.8 ω₀ (the converged range at this dt; see
+`app_cavity/README.md`). Table I uses the settings of Fig. 5 (Fig. 7 was removed on
+2026-12-11). Exceptions are stated below and in the Performance appendix.
+
+Where an exact solution exists, its difference from NM-TWA bounds the combined error of
+these settings and of the truncation.
+
+- **Figs. 2 and 6.** The exact solution is that of the master equation of Sec. III A. The
+  moment shift of the star-product correction couples the trajectories of a batch, which
+  makes the standard errors of these figures, computed as if the trajectories were
+  independent, up to a fifth too small, but runs with batches of 4000 to 16000
+  trajectories agree within these errors (`app_cavity/batch_check.py`).
+- **Fig. 3.** The reference is the N → ∞ solution of Sec. III B 1, with J_γ(ω) cut at the
+  same ω_max. We use dt = 0.01/ω_z and τ_mem = 1000/ω_z at the two smallest δ with the
+  atomic bath and at T = 2 ω_z, and dt = 0.005/ω_z for the inset (`results_A/dt_check.py`).
+- **Fig. 4.** No exact solution is available for the spectra, so we halved the time step
+  and lengthened the memory cutoff until the results no longer changed, as Sec. II
+  prescribes. The spectra are measured after a waiting time of 1200/ω₀ in the normal
+  phase and of 4800/ω₀ in the superradiant phase. Their error bars are the standard error
+  across eight independent runs. For the superradiant cells at N = 512, g = 1.2 ω₀
+  (job 27110552, `results_B/ccr_fdr7.sbatch`, data `results_B/data/f7_*`), halving dt to
+  0.005/ω₀ and lengthening τ_mem to 150/ω₀ keep the ratio at both polariton peaks within
+  1.5 standard errors (a_x at ω₋: 0.854 ± 0.008, 0.840 ± 0.008, 0.847 ± 0.007;
+  σˣ at ω₋: 0.846 ± 0.005, 0.849 ± 0.002, 0.853 ± 0.003; σˣ at ω₊: 0.9953, 0.9933,
+  0.9949 ± 0.002; 8 runs each) and leave the tilt of the a_x ratio across ω₋
+  unchanged, so that tilt is not numerical.
+- **Fig. 5.** The reference is the solution of HEOM, which is exact for the fitted
+  bath correlation function once the hierarchy is converged. We fit the correlation
+  function of Sec. III C at lags up to 12/U by four exponentials, with a largest error of
+  5×10⁻³ relative to its maximum, and truncate the hierarchy of auxiliary density
+  matrices at depth three. Both NM-TWA and HEOM are averaged over the last fifth of a run
+  of 3200/U, which leaves out the transients. Raising the depth to four at Ω = 3U, or
+  doubling the run length at four drive frequencies, changes the HEOM solution by less
+  than 1.5%. The change is largest at the maximum near 3U, where the longer run halves
+  the difference between NM-TWA and HEOM.
+
+  The checks behind Fig. 5 and Table I, at N = 64 and Δ_s = U unless stated.
+  `python results_C/paper_numbers.py` prints these numbers from the shipped data
+  (block `app:checks`, and `app:lmg` for the N = 32 row).
+
+  | Check | Result | Data (`results_C/data/delta_scan/`) | Job / script |
+  |---|---|---|---|
+  | Run length 3200/U → 6400/U, HEOM | Ω = 0.4, 1.6, 3, 3.8 U: +0.01%, −0.01%, +1.4%, +0.2% | `crit_T6400/heom_*` | `ccr_crit_conv.sbatch` tasks 0–3 |
+  | Run length 3200/U → 6400/U, \|NM-TWA − HEOM\| | same Ω: 0.016→0.016, 0.033→0.033, 0.015→0.008, 0.026→0.025 | `crit_T6400/twa_*` | same |
+  | HEOM depth 3 → 4 at Ω = 3U | 0.6865 → 0.6853 (change 1.3×10⁻³; \|NM-TWA − HEOM\| = 0.015) | `crit_L4/heom_N64_S1.00_D0.30_W3.000.npy` | `ccr_crit_conv.sbatch` task 4 |
+  | Fit of C(τ) by four exponentials | largest error 4.5×10⁻³ of its maximum, lags ≤ 12/U | stored in each HEOM file | `delta_scan.py` |
+  | Spin sampling: N spins 1/2 (dTWA) vs Gaussian collective | Ω = 1.6, 2.3, 3.8 U: +0.0008, −0.0006, +0.0014 | `crit_T3200/twad_*` | `ccr_crit6.sbatch` task 12 |
+| Statistical error of NM-TWA (4000 trajectories, one seed for all Ω) | the dTWA runs above are independent runs of 4000 trajectories, so their differences (≤ 0.0014, rms 0.0010) bound the standard error at about 0.001, below the width of the 1.3 pt NM-TWA line of Fig. 5 (about 0.009 on its axis); no band drawn. With one seed the statistical errors are correlated along Ω | the same | the same |
+  | System size N = 32 → 64, \|NM-TWA − HEOM\|/HEOM | median 3.7% → 2.1%, largest 15% → 7.8% (26 common Ω) | `crit_T3200/{heom,twa}_N32_*` | `ccr_crit3.sbatch` tasks 13–25 |
+  | Floquet master equations: harmonics and RK4 steps per period | K_max 400 → 600 and 4096 → 16384 steps move Redfield at Ω = 0.01U by < 10⁻⁴ | — | `axis_x._floquet_res` |
+  | Floquet Redfield (`redfield.py`) vs an independent time-domain Redfield | N = 16, run 400/U, Ω = 0.6–8U: within 0.04% | `redfield_check/check2_N16.log` | `redfield_check/tcl2.py`, `check2.py` |
 
 ## Rerunning the simulations
 

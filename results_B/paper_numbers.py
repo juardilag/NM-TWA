@@ -159,3 +159,9 @@ for pattern, key, *_ in fs.FIG4:
          f"T={get('T', '?')} gamma={get('alpha', '?')} s={get('s', '?')} omega_c={get('omega_c', '2 (not stored)')} "
          f"dt={get('dt', '0.01 (not stored)')} tau_mem={get('mem_time', '60 (not stored)')} "
          f"t_w={get('t_pulse', '?')} eps={get('eps', '?')}")
+
+# --- Fig. 4 checks (README "Convergence"): dt halved, tau_mem 60 -> 150, N = 512, g = 1.2 ------
+for key, win in (("ax", (0.6, 1.4)), ("sx", (0.6, 1.1)), ("sx", (1.6, 3.4))):
+    for pat in (f"f6_{key}_s_g1.2_N512", f"f7_{key}_dt0005", f"f7_{key}_mem150"):
+        x, y, e, n = peak(pat + "_s*", win, fs.GAP_FLOOR)
+        show("README:convergence", f"{key} peak in {win}, {pat}", f"{y:.4f} +- {e:.4f} ({n} seeds; tanh {np.tanh(x):.4f})")
