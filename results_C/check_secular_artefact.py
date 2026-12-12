@@ -1,6 +1,6 @@
 """Floquet Redfield equation of the driven LMG, integrated in time to its periodic state.
 
-Used for the paper (through `delta_scan.py`, `growmode.py`, `approx_check.py`):
+Used for the paper (through `delta_scan.py`):
 `floquet(case)` (quasienergies and the harmonics X^(k) of the coupling operator
 A = S^x/sqrt(N) and Z^(k) of Jz^2 in the Floquet-mode frame), the bath spectrum `C`
 and Lamb-shift kernel `S` (Ohmic, omega_c = 5, T = 0.4, gamma = 0.026), and

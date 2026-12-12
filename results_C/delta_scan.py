@@ -170,7 +170,7 @@ def _lindblad(args):
     o, b = exact._bath_spectrum, lmg.Case(N=N, Delta=0.5, T=0.4, omega_c=5.0)
     exact._bath_spectrum = lambda c, g: o(b, g)
     k, nT, _ = axis_x._floquet_res(w)
-    v = float(exact.floquet_lindblad(case_at(N, D, w), GAMMA, kmax=k, nT=nT)[2][2])
+    v = float(exact.floquet_lindblad(case_at(N, D, w), GAMMA, kmax=k, nT=nT, sectors=True)[2][2])
     np.save(p, np.array([v], float))
     print(f"lindblad N={N} D={D} W={w}: {v:.4f}", flush=True)
 

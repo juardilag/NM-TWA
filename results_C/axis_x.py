@@ -1,6 +1,6 @@
 r"""Run-length and Floquet-resolution rules shared by the production scripts.
 
-Used for the paper (through `delta_scan.py`, `growmode.py`, `approx_check.py`):
+Used for the paper (through `delta_scan.py`):
 `_periods(w)`, which makes the run length and the late window whole drive
 periods (run length >= `T_MAX`, which `delta_scan.py` sets to its `T_CRIT`, late
 window the last fifth), and `_floquet_res(w)`, the number of harmonics (>= 25),

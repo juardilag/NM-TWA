@@ -1,6 +1,7 @@
-# app_spin: App. A 3, lowering operator
+# app_spin: lowering operator (no longer in the paper)
 
-Backs one sentence of App. A 3 (`app:spin`) whose result is not shown in the paper: for
+The appendix "Spins one-half" (`app:spin`) was removed on 2026-12-11, so nothing in the
+paper rests on this folder now. It backed one sentence of that appendix: for
 an atom that emits into a Lorentzian bath through its lowering operator, the trajectories
 with the ensemble part of the star-product correction (`twax.spin_identity`) follow the
 exact decay as long as the atom does not reabsorb its emission.

@@ -192,7 +192,10 @@ def _bath_spectrum(case: Case, gamma_w0: float):
     alpha = gamma_w0 / (np.pi * wc ** (1.0 - s) * w0**s * np.exp(-w0 / wc))
 
     def C(w: np.ndarray) -> np.ndarray:
+        # C(0) = 2 pi J'(0) T is finite (pure dephasing). Evaluated at exactly w = 0 it used to
+        # return 0 (0/0 guarded the wrong way; fixed 2026-12-11), so w = 0 is nudged.
         w = np.asarray(w, dtype=float)
+        w = np.where(np.abs(w) < 1e-9, 1e-9, w)
         g = np.pi * np.sign(w) * alpha * wc ** (1.0 - s) * np.abs(w) ** s \
             * np.exp(-np.abs(w) / wc)
         # 1 - e^{-x} cancels at |x| -> 0 and overflows at x << 0; clipping the
@@ -207,7 +210,7 @@ def _bath_spectrum(case: Case, gamma_w0: float):
 
 
 def floquet_lindblad(case: Case, gamma_w0: float, kmax: int = 6, nT: int = 128,
-                     signed: bool = False):
+                     signed: bool = False, sectors: bool = False):
     r"""Secular Floquet-Lindblad steady state of the driven LMG.
 
     The jump operators a driven system actually has. The Lindblad derivation needs
@@ -259,7 +262,13 @@ def floquet_lindblad(case: Case, gamma_w0: float, kmax: int = 6, nT: int = 128,
 
     j, Jx, Jy, Jz = _ops(case)
     Td = 2.0 * np.pi / case.Omega
-    fb = qt.FloquetBasis(hamiltonian(case), Td)
+    if sectors:
+        # 2026-12-11: Floquet basis built in each parity sector of P = exp(-i pi J^x).
+        # Diagonalising the full one-period map mixes the members of a degenerate
+        # doublet (Delta_s = 0), so a Floquet state then has no definite parity.
+        fb = _SectorFloquet(case, Td)
+    else:
+        fb = qt.FloquetBasis(hamiltonian(case), Td)
     eps = np.asarray(fb.e_quasi, dtype=float)
     d = eps.size
 
@@ -292,7 +301,7 @@ def floquet_lindblad(case: Case, gamma_w0: float, kmax: int = 6, nT: int = 128,
     # two-dimensional null space was an arbitrary, machine-dependent mixture).
     P = _parity(case)
     U0 = fb.mode(0.0, data=True).to_array()
-    par = np.real(np.einsum("ia,ij,ja->a", U0.conj(), P, U0)) > 0
+    par = fb.par if sectors else np.real(np.einsum("ia,ij,ja->a", U0.conj(), P, U0)) > 0
     psi0 = initial(case).full().ravel()
     w_even = float(np.real(psi0.conj() @ (np.eye(d) + P) @ psi0) / 2)
     p = np.zeros(d)
@@ -305,6 +314,46 @@ def floquet_lindblad(case: Case, gamma_w0: float, kmax: int = 6, nT: int = 128,
     sig = np.array([sx / j, sy / j, np.sqrt(szz) / j])
     # signed=True also returns the signed <sigma^z> (numbers.py, the parity claim).
     return (eps, p, sig, sz / j) if signed else (eps, p, sig)
+
+
+class _SectorFloquet:
+    """Floquet states of ``H(t)`` found separately in the two parity sectors.
+
+    ``H(t)`` and the coupling ``J^x`` commute with ``P``, so in the ``J^x``
+    eigenbasis ``H(t)`` is block diagonal (even and odd ``m``). Each block gets its
+    own `qt.FloquetBasis`; the modes are mapped back to the ``J^z`` basis. Same
+    interface as the parts of `qt.FloquetBasis` that `floquet_lindblad` uses.
+    """
+
+    class _Arr:
+        def __init__(self, a):
+            self._a = a
+
+        def to_array(self):
+            return self._a
+
+    def __init__(self, case: Case, Td: float):
+        _, Jx, _, Jz = _ops(case)
+        m, V = np.linalg.eigh(Jx.full())
+        m = np.round(m).astype(int)
+        H0 = (-(2.0 * case.J / case.N) * Jz * Jz - 2.0 * case.Delta_s * Jx).full()
+        H1 = (-2.0 * case.Delta * Jx).full()
+        Om = case.Omega
+        self._blocks, eps, par = [], [], []
+        for even in (True, False):
+            Vs = V[:, (m % 2 == 0) == even]
+            h0 = qt.Qobj(Vs.conj().T @ H0 @ Vs)
+            h1 = qt.Qobj(Vs.conj().T @ H1 @ Vs)
+            fb = qt.FloquetBasis(qt.QobjEvo([h0, [h1, lambda t: np.cos(Om * t)]]), Td)
+            self._blocks.append((Vs, fb))
+            eps.append(np.asarray(fb.e_quasi, dtype=float))
+            par.append(np.full(Vs.shape[1], even))
+        self.e_quasi = np.concatenate(eps)
+        self.par = np.concatenate(par)
+
+    def mode(self, t, data=True):
+        return self._Arr(np.hstack([Vs @ fb.mode(t, data=True).to_array()
+                                    for Vs, fb in self._blocks]))
 
 
 def _parity(case: Case) -> np.ndarray:

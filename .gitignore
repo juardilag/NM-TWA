@@ -5,5 +5,25 @@ overleaf/
 sync_overleaf.sh
 push_results.sh
 __pycache__/
-# superseded data from a fixed bug, not used by any script
-results_C/data/delta_scan/old_lindblad_parity_bug/
+# superseded data from fixed bugs, not used by any script
+results_C/data/delta_scan/old_*/
+# exploratory runs that the paper does not use (550 MB; kept locally)
+results_B/data/f3_cstar_*
+results_B/data/f3_lin_cl_*
+results_B/data/f3_mf_N*
+results_B/data/f3_star_*
+results_B/data/f4_*
+results_B/data/f5_*
+# work in progress, not in the paper (cost benchmarks, stronger coupling)
+results_C/figure_cost_lmg.py
+results_C/figures/figure_cost_lmg.*
+results_C/strong_coupling.py
+results_C/ccr_strong.sbatch
+results_C/redfield_check/*
+!results_C/redfield_check/tcl2.py
+!results_C/redfield_check/check2.py
+!results_C/redfield_check/check2_N16.log
+# run logs and draft figures
+results_C/*.log
+results_C/figures/*_new.*
+results_C/figures/*_corrected.*

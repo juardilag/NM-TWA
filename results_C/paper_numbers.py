@@ -3,9 +3,7 @@ paragraph of app:checks, from the shipped data in data/delta_scan/.
 
     PYTHONPATH=.:.. python paper_numbers.py
 
-Relative differences are (method - HEOM)/HEOM of sqrt<(sigma^z)^2>. The app:lmg numbers
-on the Redfield propagator at N = 32 (decay rates, coupling scan, growing-mode structure)
-come from approx_check.py and growmode.py, which save nothing; see README.md.
+Relative differences are (method - HEOM)/HEOM of sqrt<(sigma^z)^2>.
 """
 import os
 

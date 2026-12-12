@@ -1,12 +1,11 @@
-r"""Fig. 5 (fig:methods) and the appendix figure (fig:lmgsub), and the error columns of tab:lmg.
+r"""Fig. 5 (fig:methods) and the same figure at Delta_s = U/2 (not in the paper), and the error columns of tab:lmg.
 
 Driven LMG, field 2 (Delta_s + eps cos Omega t) S^x with eps = Delta_d = 0.3 U, N = 64,
 Ohmic bath of Sec. III C, start along the ordered direction at Delta = U/2.
 figures/figure_crit.pdf: Delta_s = U; figures/figure_crit_app.pdf: Delta_s = U/2.
 HEOM open dark-blue circles, NM-TWA purple line, Lindblad (secular) dashed sky-blue
 line, Redfield green squares where its one-period map has no mode growing faster than
-1e-3 U and its periodic state is positive (smallest eigenvalue > -1e-3), shaded where
-it has a growing mode. For legibility the markers are thinned: HEOM is drawn every
+1e-3 U (shaded where it has one; with the shipped data it never does). For legibility the markers are thinned: HEOM is drawn every
 0.4 U up to 6 U, every 1 U above, plus a few listed points (KEEP); Redfield between
 the HEOM markers. The printed errors use every computed point.
 Also prints the tab:lmg row of Delta_s = 0, which has no figure.
@@ -28,7 +27,9 @@ EPS = 0.3
 N = 64
 # HEOM points shown off the display grid: the slow-drive end, the 1->3 resonance peak
 # (1.5), the middle of the fall above the main peak (3.4), and 4.5, 5.5
-KEEP = (0.1, 1.5, 3.4, 4.5, 5.5)
+KEEP = (0.1, 1.5, 3.4, 3.8, 4.5, 5.5)
+# Redfield points added on the loss of order (Fig. 5 only), between the HEOM markers
+FALL = (3.3, 3.5, 3.7, 3.9, 4.2)
 FIGS = {"": (1.0,), "_app": (0.5,)}
 
 
@@ -83,12 +84,14 @@ def panel(ax, ds, mk):
                    label="Redfield unstable" if not ax.patches else None)
     stable = dict(zip(wm, ~grow))
     wr, vr = _load("redfield", eps, ds)
-    # positive to 1e-3 (the smallest eigenvalue, v[1]) and no growing mode
-    ok = np.array([np.isfinite(v[0]) and v[1] > -1e-3 and v[0] < 1 and stable.get(w, False)
+    # no growing mode; drawn also where the periodic state is not positive (Delta_s = U, see the caption)
+    ok = np.array([np.isfinite(v[0]) and v[0] < 1 and stable.get(w, False)
                    for w, v in zip(wr, vr)], bool)
     wh, vh = _load("heom", eps, ds, "crit_T3200")
     hs = wh[_shown(wh)]
     sel = ok & _red_shown(wr) & np.array([np.abs(hs - w).min() > 0.15 or w < 0.06 for w in wr], bool)
+    if ds == 1.0:
+        sel |= ok & np.isin(np.round(wr, 2), FALL)
     if sel.any():
         ax.plot(wr[sel], [v[0] for v, o in zip(vr, sel) if o], "s", ls="none", mec=COLD[1],
                 zorder=3, clip_on=False, label="Redfield", **mk)
@@ -121,7 +124,7 @@ def stats(ds, eps=EPS, verbose=True):
     grow = np.array([np.isfinite(m[1]) and m[1] > 1e-3 for m in mm], bool)
     stable = dict(zip(wm, ~grow))
     wr, vr = _load("redfield", eps, ds)
-    ok = np.array([np.isfinite(v[0]) and v[1] > -1e-3 and v[0] < 1 and stable.get(w, False)
+    ok = np.array([np.isfinite(v[0]) and v[0] < 1 and stable.get(w, False)
                    for w, v in zip(wr, vr)], bool)
     wl, vl = _load("lindblad", eps, ds)
     fin = np.array([np.isfinite(v[0]) for v in vl], bool)
@@ -177,7 +180,7 @@ def figure(tag, DS):
     fig.legend([h[k] for k in order], [l[k] for k in order], loc="outside upper center",
                frameon=False, ncol=3, handlelength=1.8, columnspacing=1.0)
     for ext in ("pdf", "png"):
-        p = os.path.join(HERE, "figures", f"figure_crit{tag}.{ext}")
+        p = os.path.join(HERE, "figures", f"figure_crit{tag}{os.environ.get('SUFFIX', '')}.{ext}")   # SUFFIX: draft copy the Overleaf hook does not push
         fig.savefig(p, dpi=300 if ext == "png" else None)
         print("wrote", p)
 
