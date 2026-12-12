@@ -46,14 +46,14 @@ the script that reads it.
 ## Environment
 
 This repository holds the scripts, data and figures of the paper; the manuscript is not included. The
-simulations use [twax](https://github.com/juardilag/keldax), the NM-TWA library, which is
+simulations use [twax](https://github.com/juardilag/twax), the NM-TWA library, which is
 developed separately and released after the paper. Install the version used for the
 paper:
 
 ```bash
 conda env create -f environment.yml
 conda activate nm-twa
-pip install "twax @ git+https://github.com/juardilag/keldax.git@28168b6"
+pip install "twax @ git+https://github.com/juardilag/twax.git@28168b6"
 ```
 
 App. D 1 of the paper states the noise synthesis, the integrator and the memory sum,

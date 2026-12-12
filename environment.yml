@@ -3,7 +3,7 @@
 #
 #   conda env create -f environment.yml
 #   conda activate nm-twa
-#   pip install "twax @ git+https://github.com/juardilag/keldax.git@28168b6"
+#   pip install "twax @ git+https://github.com/juardilag/twax.git@28168b6"
 #
 # This installs the CPU build of JAX, which is enough to redraw every figure and print
 # every number from the shipped data. The production runs need a GPU. For an NVIDIA GPU
