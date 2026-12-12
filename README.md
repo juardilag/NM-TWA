@@ -26,12 +26,12 @@ in parentheses.
 | Folder | Paper items |
 |---|---|
 | [`method/`](method/) | Fig. 1 (`fig:protocol`), Sec. II |
-| [`results_A/`](results_A/) | Fig. 2 (`fig:rabi`), Sec. III A (`sec:dicke_cavity`); Fig. 3 (`fig:exponents`), Sec. III B 1; their paragraphs of App. D 2 (`app:checks`) and rows of Table II (`tab:settings`) |
-| [`results_B/`](results_B/) | Fig. 4 (`fig:fdr`), Sec. III B 2 (`sec:thermalization`); its paragraph of App. D 2 and row of Table II |
-| [`results_C/`](results_C/) | Fig. 5 (`fig:methods`), Sec. III C; App. C (`app:lmg`) with Fig. 7 (`fig:lmgsub`) and Table I (`tab:lmg`); its paragraph of App. D 2 and row of Table II |
+| [`results_A/`](results_A/) | Fig. 2 (`fig:rabi`), Sec. III A (`sec:dicke_cavity`); Fig. 3 (`fig:exponents`), Sec. III B 1; their entries in [Convergence](#convergence) |
+| [`results_B/`](results_B/) | Fig. 4 (`fig:fdr`), Sec. III B 2 (`sec:thermalization`); its entry in [Convergence](#convergence) |
+| [`results_C/`](results_C/) | Fig. 5 (`fig:methods`), Sec. III C; App. C (`app:lmg`) and Table I (`tab:lmg`); its entry in [Convergence](#convergence) (the appendix figure `fig:lmgsub` was removed on 2026-12-11) |
 | [`app_spin/`](app_spin/) | lowering-operator test of the removed appendix "Spins one-half" (`app:spin`, cut 2026-12-11); nothing in the paper rests on it |
-| [`app_cavity/`](app_cavity/) | Fig. 6 (`fig:persp`), App. B (`app:cavity`); the batch-size check of App. D 2 |
-| [`app_performance/`](app_performance/) | Fig. 8 (`fig:cost`), App. D 3 (`app:cost`) |
+| [`app_cavity/`](app_cavity/) | Fig. 6 (`fig:persp`), App. B (`app:cavity`); the batch-size check in [Convergence](#convergence) |
+| [`app_performance/`](app_performance/) | Fig. 7 (`fig:cost`), App. D 2 (`app:cost`) |
 
 The rest of App. A is a derivation and has no code. Values that support a statement of the
 paper without being quoted in it are printed by the folder's `paper_numbers.py` and
@@ -114,8 +114,8 @@ The columns give the number of trajectories, the time step dt, the memory cutoff
 the frequency ceiling ω_max and the number of nodes of the midpoint quadrature of the
 frequency integrals. Fig. 6(a) uses the settings of Fig. 2(b); Fig. 6(b) uses 6×10⁴
 trajectories with the same dt, up to g = 2.8 ω₀ (the converged range at this dt; see
-`app_cavity/README.md`). Table I uses the settings of Fig. 5 (Fig. 7 was removed on
-2026-12-11). Exceptions are stated below and in the Performance appendix.
+`app_cavity/README.md`). Table I uses the settings of Fig. 5 (the appendix figure `fig:lmgsub`, which used them too,
+was removed on 2026-12-11). Exceptions are stated below and in the Performance appendix.
 
 Where an exact solution exists, its difference from NM-TWA bounds the combined error of
 these settings and of the truncation.
@@ -124,7 +124,8 @@ these settings and of the truncation.
   moment shift of the star-product correction couples the trajectories of a batch, which
   makes the standard errors of these figures, computed as if the trajectories were
   independent, up to a fifth too small, but runs with batches of 4000 to 16000
-  trajectories agree within these errors (`app_cavity/batch_check.py`).
+  trajectories agree with batches of 8000 within about two standard errors at every time
+  (`app_cavity/batch_check.py --report`).
 - **Fig. 3.** The reference is the N → ∞ solution of Sec. III B 1, with J_γ(ω) cut at the
   same ω_max. We use dt = 0.01/ω_z and τ_mem = 1000/ω_z at the two smallest δ with the
   atomic bath and at T = 2 ω_z, and dt = 0.005/ω_z for the inset (`results_A/dt_check.py`).
@@ -139,7 +140,7 @@ these settings and of the truncation.
   σˣ at ω₋: 0.846 ± 0.005, 0.849 ± 0.002, 0.853 ± 0.003; σˣ at ω₊: 0.9953, 0.9933,
   0.9949 ± 0.002; 8 runs each) and leave the tilt of the a_x ratio across ω₋
   unchanged, so that tilt is not numerical.
-- **Fig. 5.** The reference is the solution of HEOM, which is exact for the fitted
+- **Fig. 5 and Table I.** The reference is the solution of HEOM, which is exact for the fitted
   bath correlation function once the hierarchy is converged. We fit the correlation
   function of Sec. III C at lags up to 12/U by four exponentials, with a largest error of
   5×10⁻³ relative to its maximum, and truncate the hierarchy of auxiliary density
@@ -188,7 +189,7 @@ per point, so a preempted task repeats only itself.
 ## Conventions
 
 - Units are those of each figure's caption: the cavity frequency ω₀ in Figs. 2, 4, 6
-  and 8, the atomic frequency ω_z in Fig. 3, and the LMG coupling U in Figs. 5 and 7.
+  and 7, the atomic frequency ω_z in Fig. 3, and the LMG coupling U in Fig. 5.
 - The bath cutoff that the paper calls ω_c is `omega_M` in the code of `results_A/`.
 - The bath strength that the paper calls γ is `alpha` (`--alpha`) in the code of
   `results_B/` and `results_C/`.

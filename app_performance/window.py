@@ -1,5 +1,5 @@
 """Throughput against the memory cutoff tau_mem on the H100, A100 and L40S: reads the runs of
-Fig. 8(c) (ccr_v2.sbatch). Used by figure_7.py and paper_numbers.py, which set DATA."""
+Fig. 7(c) (ccr_v2.sbatch). Used by figure_7.py and paper_numbers.py, which set DATA."""
 import glob
 import json
 import os

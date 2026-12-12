@@ -1,6 +1,6 @@
-# app_performance: Fig. 8 and the Performance appendix
+# app_performance: Fig. 7 and the Performance appendix
 
-This folder reproduces Fig. 8 (`fig:cost`) and every number of the Performance
+This folder reproduces Fig. 7 (`fig:cost`) and every number of the Performance
 subsection of the appendix "Numerical implementation" (`app:cost`). The benchmark is
 NM-TWA for the Dicke model of Sec. III A with the cavity integrated out
 (ω₀ = ω_z = κ = 1, g = 1, N = 64 unless varied, t_max = 20, dt = 0.01,
@@ -12,7 +12,7 @@ computed with QuTiP.
 From this folder, in the environment of the [root README](../README.md#environment):
 
 ```bash
-PYTHONPATH=.:.. python figure_7.py       # figures/figure_7.pdf, the paper's Fig. 8 (a few s)
+PYTHONPATH=.:.. python figure_7.py       # figures/figure_7.pdf, Fig. 7 of the paper (a few s)
 PYTHONPATH=.:.. python paper_numbers.py  # every number of the Performance appendix
 ```
 
@@ -21,7 +21,7 @@ PYTHONPATH=.:.. python paper_numbers.py  # every number of the Performance appen
 - Each timing in the data is the median over the repeats of one job, after one
   warm-up call that compiles the run and is not timed (`bench.py`, `_timed`).
   Compilation is therefore not included in any time quoted in the paper.
-- A point of Fig. 8 is the mean over independent jobs (five for NM-TWA, five or ten for
+- A point of Fig. 7 is the mean over independent jobs (five for NM-TWA, five or ten for
   the exact solution), and its error bar is the sample standard deviation over jobs
   (`rep_stats.py`).
 - The exact solution runs on 8 threads of the host CPU of the H100 node (Intel Xeon
@@ -29,7 +29,7 @@ PYTHONPATH=.:.. python paper_numbers.py  # every number of the Performance appen
   smallest of the candidates whose curve agrees within 10⁻⁴ with the next one
   (`exact.converged_ncut`): n_c = 16 up to N = 40, 24 for N = 48 to 64, 36 for
   N = 96 to 144 (printed by `paper_numbers.py`). The cutoff search is not timed.
-- In Fig. 8(b) the separate spins run in one batch of 10⁵ trajectories up to
+- In Fig. 7(b) the separate spins run in one batch of 10⁵ trajectories up to
   N = 2048, in batches of 2.5 × 10⁴ at N = 4096 (`ext`) and as ten calls of 10⁴ at
   N = 8192 (`ext3`), because the initial states alone would not fit in device memory.
   Each extension repeats the last size of the previous series. An extension run
@@ -45,8 +45,8 @@ PYTHONPATH=.:.. python paper_numbers.py  # every number of the Performance appen
 
 | File | Role |
 |---|---|
-| `figure_7.py` | draws Fig. 8 |
-| `window.py` | reads the memory-cutoff runs of Fig. 8(c) |
+| `figure_7.py` | draws Fig. 7 |
+| `window.py` | reads the memory-cutoff runs of Fig. 7(c) |
 | `paper_numbers.py` | prints the numbers of the appendix |
 | `rep_stats.py` | mean and standard deviation over the jobs of a campaign |
 | `bench.py` | benchmark driver: `--arm device`, `window`, `twa` (size sweeps), `exact`, `scaling`. Settings through `BENCH_*` and `SCALE_*` environment variables |
@@ -62,15 +62,15 @@ Each campaign directory holds one subdirectory per job, `<kind>_<node>_<job id>`
 
 | Directory, kind | Jobs | Made by | Used for |
 |---|---|---|---|
-| `data_rep2_v2/h100` | 5 | `ccr_v2.sbatch` `PART=ladder` | Fig. 8(a): 10³ to 4 × 10⁵ trajectories in one batch, 10⁶ and 2 × 10⁶ in batches of 10⁵ |
-| `data_n1e5_v2/h100s` | 5 + 5 | `PART=twa`, `PART=runlen` | Fig. 8(b) NM-TWA up to N = 2048 for separate spins; run length |
-| `data_n1e5_v2/h100x`, `h100z` | 5 each | `PART=ext`, `PART=ext3` | Fig. 8(b) separate spins at N = 4096 and 8192 |
+| `data_rep2_v2/h100` | 5 | `ccr_v2.sbatch` `PART=ladder` | Fig. 7(a): 10³ to 4 × 10⁵ trajectories in one batch, 10⁶ and 2 × 10⁶ in batches of 10⁵ |
+| `data_n1e5_v2/h100s` | 5 + 5 | `PART=twa`, `PART=runlen` | Fig. 7(b) NM-TWA up to N = 2048 for separate spins; run length |
+| `data_n1e5_v2/h100x`, `h100z` | 5 each | `PART=ext`, `PART=ext3` | Fig. 7(b) separate spins at N = 4096 and 8192 |
 | `data_n1e5_v2/h100`, `a100`, `l40s` | 5 each | `PART=n1e5` | 10⁵ trajectories on each GPU |
 | `data_n1e5_v2/cpu` | 5 | `PART=cpu1` | one core of an Intel Xeon Gold 6230 |
 | `data_n1e5_v2/cpu20p` | 5 | `PART=cpu20p` | 20 pinned single-core processes of 5 × 10³ trajectories on one socket |
 | `data_n1e5_v2/cpu20` | 2 | `PART=cpu20` | one process on the 20 cores of a socket (supplementary) |
-| `data_window_v2/h100`, `a100`, `l40s` | 5 each | `PART=window` | Fig. 8(c) |
-| `data_rep2/h100` | 10 | `ccr_rep2_h100.sbatch` | Fig. 8(b) exact solution on the CPU up to N = 24 (`bench_exact.npz`) |
+| `data_window_v2/h100`, `a100`, `l40s` | 5 each | `PART=window` | Fig. 7(c) |
+| `data_rep2/h100` | 10 | `ccr_rep2_h100.sbatch` | Fig. 7(b) exact solution on the CPU up to N = 24 (`bench_exact.npz`) |
 | `data_rep2/ext` | 10 | `ccr_ext_h100.sbatch` | exact solution at N = 28, 32 (`bench_exact_ext.npz`) |
 | `data_n1e5/exactcpu` | 5 per N | `ccr_exact_cpu.sbatch` | exact solution on the CPU at N = 40 to 64 |
 | `data_n1e5/exactgpu` | 5 + 5 | `ccr_exact_gpu.sbatch` | exact solution on the H100 up to N = 128, and N = 144 |
@@ -85,7 +85,7 @@ NM-TWA file (`bench_persite_gpu_ext.npz`) that is not used; it is kept because
 
 Read the cluster notes in the [root README](../README.md#rerunning-the-simulations)
 first. Timings depend on the hardware, so a rerun reproduces the ratios and the shape of
-Fig. 8, not the absolute times, unless it uses the same devices: NVIDIA H100 80GB HBM3
+Fig. 7, not the absolute times, unless it uses the same devices: NVIDIA H100 80GB HBM3
 (SXM) on 8-GPU nodes with an Intel Xeon Platinum 8468 host, NVIDIA A100-PCIE-40GB,
 NVIDIA L40S, and exclusive Intel Xeon Gold 6230 nodes for the CPU. The job scripts
 record how the runs were made on our cluster (account, partitions, and the Python

@@ -1,4 +1,4 @@
-r"""Fig. 8 (fig:cost): cost of NM-TWA for the Dicke model with the cavity integrated out.
+r"""Fig. 7 (fig:cost): cost of NM-TWA for the Dicke model with the cavity integrated out.
 
 (a) throughput on one H100 (80GB HBM3) against the number of trajectories;
 (b) wall time against N for the collective spin and for N separate spins on one H100,

@@ -3,7 +3,7 @@ r"""Spectra and the ratio chi''_O / S_O from the saved runs in data/.
 Shared by `figure_4.py` (Fig. 4) and `paper_numbers.py` (Sec. III B2 and the
 Fig. 4 checks of App. D). Every cell is at T = 0.3 omega_0.
 
-Each data file holds, for one seed (8000 trajectories), the connected correlation
+Each data file holds, for one seed (1000 to 8000 trajectories), the connected correlation
 C(tau) of the run without the pulse and the response chi(tau) to the pulse,
 measured after the waiting time t_w. `spectra` transforms both onto any frequency
 grid with the same Gaussian-times-Tukey window (`dicke_fdr.spectra`, at the
