@@ -134,6 +134,12 @@ def _mini(ax, rect):
     return axi
 
 
+def _xlabel(axi, s):
+    """The variable of the horizontal axis, just past its end and level with it."""
+    axi.annotate(s, xy=(1.0, 0.0), xycoords="axes fraction", xytext=(4, 0),
+                 textcoords="offset points", fontsize=LAB, ha="left", va="center")
+
+
 def _arrow(fig, x, y=0.46):
     fig.patches.append(FancyArrowPatch((x - 0.011, y), (x + 0.011, y),
                                        transform=fig.transFigure,
@@ -230,7 +236,7 @@ def panel_a(ax):
     """
     _stage(ax, "a", "system, bath")
 
-    ax.text(0.71, 0.885, r"Gaussian bath", fontsize=SMALL + 0.5,
+    ax.text(0.675, 0.885, r"Gaussian bath", fontsize=SMALL + 0.5,
             ha="center", va="center", color=TEAL)
 
     # The system box. Nothing of the bath is inside it.
@@ -260,13 +266,13 @@ def panel_a(ax):
                                     shrinkA=0, shrinkB=0), zorder=6)
 
     # The coupling to the reservoir, drawn as the operator it is.
-    ax.annotate("", xy=(0.450, BASE + HIGH / 2), xytext=(0.300, BASE + HIGH / 2),
+    ax.annotate("", xy=(0.445, BASE + HIGH / 2), xytext=(0.300, BASE + HIGH / 2),
                 arrowprops=dict(arrowstyle="<->", lw=LW_THIN, color="0.4",
                                 mutation_scale=8))
-    ax.text(0.375, BASE + HIGH / 2 + 0.07, r"$\hat A$", fontsize=LAB, ha="center")
+    ax.text(0.3725, BASE + HIGH / 2 + 0.07, r"$\hat A$", fontsize=LAB, ha="center")
 
     # The bath, AS ITS SPECTRAL DENSITY, and the frequencies of A over it.
-    axi = _mini(ax, [0.46, BASE, 0.50, HIGH])
+    axi = _mini(ax, [0.455, BASE, 0.44, HIGH])
     w = np.linspace(0, 1, 400)
     J = J_of(w)
     jmax = J.max()
@@ -281,9 +287,9 @@ def panel_a(ax):
                  clip_on=False)
     axi.set_xlim(-0.02, 1.02)
     axi.set_ylim(-0.03, 1.30)
-    ax.text(0.71, ROW1, r"$J(\omega)$", fontsize=LAB, ha="center",
+    ax.text(0.675, ROW1, r"$J(\omega)$", fontsize=LAB, ha="center",
             color=TEAL)
-    ax.text(0.71, ROW2, "spectral density", fontsize=SMALL, ha="center",
+    ax.text(0.675, ROW2, "spectral density", fontsize=SMALL, ha="center",
             color=TEAL)
     XA = 0.80
     axi.text(XA, 0.36 * J_of(XA) / jmax, r"$\hat A$", fontsize=LAB, color=BLUE,
@@ -294,8 +300,7 @@ def panel_a(ax):
     for c, xe in zip((A_PEAKS[0][0], A_PEAKS[1][0]), (0.27, 0.43)):
         axi.plot([c, xe], [J_of(c) / jmax + 0.04, LY - 0.08],
                  lw=0.6, color="0.6", zorder=4)
-    axi.text(1.02, -0.07, r"$\omega$", fontsize=LAB, ha="right", va="top",
-             transform=axi.get_xaxis_transform())
+    _xlabel(axi, r"$\omega$")
 
 
 def panel_b(ax):
@@ -344,19 +349,18 @@ def panel_b(ax):
         axi.plot(x, f, lw=LW, color=col, zorder=3)
         axi.set_xlim(0, 1)
         axi.set_ylim(*YLIM)
-        axi.text(1.0, -0.04, r"$\tau$", fontsize=LAB, ha="right", va="top",
-                 transform=axi.transAxes)
+        _xlabel(axi, r"$\tau$")
         return axi
 
-    mini([0.56, BASE, 0.38, 0.36], SR, PURPLE)
-    ax.text(0.75, ROW1, r"$\Sigma^{R}(\tau)$", fontsize=LAB, ha="center",
+    mini([0.56, BASE, 0.33, 0.36], SR, PURPLE)
+    ax.text(0.725, ROW1, r"$\Sigma^{R}(\tau)$", fontsize=LAB, ha="center",
             color=PURPLE)
-    ax.text(0.75, ROW2, "memory", fontsize=SMALL, ha="center", color=PURPLE)
+    ax.text(0.725, ROW2, "memory", fontsize=SMALL, ha="center", color=PURPLE)
 
-    mini([0.06, BASE, 0.38, 0.36], NK, TEAL)
-    ax.text(0.25, ROW1, r"$\overline{\xi(\tau)\,\xi^*(0)}$", fontsize=LAB,
+    mini([0.06, BASE, 0.33, 0.36], NK, TEAL)
+    ax.text(0.225, ROW1, r"$\overline{\xi(\tau)\,\xi^*(0)}$", fontsize=LAB,
             ha="center", color=TEAL)
-    ax.text(0.25, ROW2, "noise", fontsize=SMALL, ha="center", color=TEAL)
+    ax.text(0.225, ROW2, "noise", fontsize=SMALL, ha="center", color=TEAL)
 
 
 def panel_c(ax):
@@ -376,7 +380,7 @@ def panel_c(ax):
     # variables phi_mu, phi_nu (the phi of panel (b)), with the sampled initial conditions
     # as dots. A tilted, squeezed Gaussian, so it reads as no particular state.
     rng = np.random.default_rng(7)
-    axw = _mini(ax, [0.08, BASE, 0.33, HIGH])
+    axw = _mini(ax, [0.08, BASE, 0.31, HIGH])
     ang, sa, sb = 0.6, 0.26, 0.115
     R = np.array([[np.cos(ang), -np.sin(ang)], [np.sin(ang), np.cos(ang)]])
     C = R @ np.diag([sa ** 2, sb ** 2]) @ R.T
@@ -397,15 +401,14 @@ def panel_c(ax):
     axw.plot(pts[:, 0], pts[:, 1], ".", ms=3.6, color=BLUE, zorder=4)
     axw.set_xlim(0, 1.24)
     axw.set_ylim(0, 1.12)
-    axw.text(1.02, 0.0, r"$\phi_\mu$", fontsize=LAB, ha="left", va="center",
-             transform=axw.transAxes)
+    _xlabel(axw, r"$\phi_\mu$")
     axw.text(0.0, 1.03, r"$\phi_\nu$", fontsize=LAB, ha="center", va="bottom",
              transform=axw.transAxes)
-    ax.text(0.245, ROW1, r"$\rho_W(t=0)$", fontsize=LAB, ha="center")
-    ax.text(0.245, ROW2, "initial sampling", fontsize=SMALL, ha="center", color="0.35")
+    ax.text(0.235, ROW1, r"$\rho_W(t=0)$", fontsize=LAB, ha="center")
+    ax.text(0.235, ROW2, "initial sampling", fontsize=SMALL, ha="center", color="0.35")
 
     # ------------------------------------------------------------ the ensemble
-    axi = _mini(ax, [0.56, BASE, 0.38, HIGH])
+    axi = _mini(ax, [0.58, BASE, 0.33, HIGH])
     # The average is the real NM-TWA curve of Fig. 2(b) at g = 0.6 omega_0 (one
     # atom, star correction), band = its standard error. The grey trajectories
     # are schematic: each follows the average with its own amplitude, frequency
@@ -438,11 +441,10 @@ def panel_c(ax):
     allv = mean[None, :] + devs
     pad = 0.04 * (allv.max() - allv.min())
     axi.set_ylim(allv.min() - pad, allv.max() + pad)
-    axi.text(1.0, -0.04, r"$t$", fontsize=LAB, ha="right", va="top",
-             transform=axi.transAxes)
-    ax.text(0.75, ROW1, r"$\langle\hat{\mathcal{O}}(t)\rangle$", fontsize=LAB,
+    _xlabel(axi, r"$t$")
+    ax.text(0.745, ROW1, r"$\langle\hat{\mathcal{O}}(t)\rangle$", fontsize=LAB,
             ha="center", color=TEAL)
-    ax.text(0.75, ROW2, "average", fontsize=SMALL, ha="center", color=TEAL)
+    ax.text(0.745, ROW2, "average", fontsize=SMALL, ha="center", color=TEAL)
 
 
 def build():
