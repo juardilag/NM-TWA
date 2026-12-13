@@ -187,15 +187,21 @@ def explicit_drift(model: Rabi):
     """
     w, Delta, gN = model.w, model.Delta, model.gN
 
-    def f(t, z, args=None):
+    def field(t, z, args=None):
         S = z["spin"]
         Sx_tot = jnp.sum(S[..., 0])
-        field = jnp.array([2.0 * gN * jnp.real(z["cavity"]), 0.0, Delta], dtype=REAL)
+        B = jnp.array([2.0 * gN * jnp.real(z["cavity"]), 0.0, Delta], dtype=REAL)
         return {
             "cavity": -1j * w * z["cavity"] - 1j * gN * Sx_tot,
-            "spin": jnp.cross(jnp.broadcast_to(field, S.shape), S),
+            "spin": jnp.broadcast_to(B, S.shape),
         }
 
+    def f(t, z, args=None):
+        dz = field(t, z)
+        return {**dz, "spin": jnp.cross(dz["spin"], z["spin"])}
+
+    # The precession field itself (and the cavity velocity), for the rotation stepper of twax.solve (App. D).
+    f.field = field
     return f
 
 
@@ -208,11 +214,14 @@ def eliminated_drift(model: Rabi):
     """
     Delta = model.Delta
 
-    def f(t, z, args=None):
-        S = z["spin"]
-        field = jnp.array([0.0, 0.0, Delta], dtype=REAL)
-        return {"spin": jnp.cross(jnp.broadcast_to(field, S.shape), S)}
+    def field(t, z, args=None):
+        return {"spin": jnp.broadcast_to(jnp.array([0.0, 0.0, Delta], dtype=REAL), z["spin"].shape)}
 
+    def f(t, z, args=None):
+        return {"spin": jnp.cross(field(t, z)["spin"], z["spin"])}
+
+    # The precession field itself, for the rotation stepper of twax.solve (App. D).
+    f.field = field
     return f
 
 

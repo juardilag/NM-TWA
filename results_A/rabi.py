@@ -164,11 +164,14 @@ def eliminated_drift(model: Rabi):
     """
     Delta = model.Delta
 
-    def f(t, z, args=None):
-        S = z["spin"]
-        field = jnp.array([0.0, 0.0, Delta], dtype=REAL)
-        return {"spin": jnp.cross(jnp.broadcast_to(field, S.shape), S)}
+    def field(t, z, args=None):
+        return {"spin": jnp.broadcast_to(jnp.array([0.0, 0.0, Delta], dtype=REAL), z["spin"].shape)}
 
+    def f(t, z, args=None):
+        return {"spin": jnp.cross(field(t, z)["spin"], z["spin"])}
+
+    # The precession field itself, for the rotation stepper of twax.solve (App. D).
+    f.field = field
     return f
 
 

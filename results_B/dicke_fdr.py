@@ -407,7 +407,7 @@ def drift(case: Case, dt: float, t_kick: float, *, step: bool = False):
     # perpendicular directions in the complex plane, which is the whole point.
     push = (-1.0 + 0j) if component == "y" else 1j
 
-    def f(t, z, eps):
+    def precession(t, z, eps):
         pulse = eps * jnp.where((t > lo) & (t < hi), height, 0.0)
         a, spins = z["cavity"], z["spin"]
         Sx_tot = jnp.sum(spins[..., 0])
@@ -421,7 +421,15 @@ def drift(case: Case, dt: float, t_kick: float, *, step: bool = False):
             da = da + push * pulse
         else:
             field = field - (2.0 / N) * pulse * e_probe
-        return {"cavity": da, "spin": jnp.cross(field, spins)}
+        return {"cavity": da, "spin": jnp.broadcast_to(field, spins.shape)}
+
+    def f(t, z, eps):
+        dz = precession(t, z, eps)
+        return {**dz, "spin": jnp.cross(dz["spin"], z["spin"])}
+
+    # The precession field itself (and the cavity velocity), for the rotation stepper of twax.solve (App. D).
+    # The linearized equations below do not rotate the spin; run.py integrates them with Heun.
+    f.field = precession
 
     if case.linear:
         S0, a0 = mf_point(case)

@@ -217,7 +217,7 @@ def drift(model: Dicke, counter: complex):
     # {S, A^*} with A = S^-/sqrt(N), in the shift convention: -2/N, for any S^z.
     bracket = -2.0 / jnp.asarray(model.N, dtype=REAL)
 
-    def f(t, z, args=None):
+    def precession(t, z, args=None):
         a, spins = z["cavity"], z["spin"]
         total = jnp.sum(spins, axis=0)
         lowering = total[0] - 1j * total[1]
@@ -230,9 +230,15 @@ def drift(model: Dicke, counter: complex):
         ])
         return {
             "cavity": -1j * Delta * a - 1j * g_N * total[0],
-            "spin": jnp.cross(field, spins),
+            "spin": jnp.broadcast_to(field, spins.shape),
         }
 
+    def f(t, z, args=None):
+        dz = precession(t, z)
+        return {**dz, "spin": jnp.cross(dz["spin"], z["spin"])}
+
+    # The precession field itself (and the cavity velocity), for the rotation stepper of twax.solve (App. D).
+    f.field = precession
     return f
 
 

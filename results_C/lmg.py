@@ -258,7 +258,8 @@ class Drift:
                 "directions"
             )
 
-    def __call__(self, t, z, args):
+    def _precession(self, t, z, args=None):
+        """``-B``, the field about which the spin turns: ``dS/dt = (-B) x S``."""
         c = self.case
         Sz = z[..., 2]
         drive = 2.0 * (c.Delta_s + c.Delta * jnp.cos(c.Omega * t))
@@ -268,7 +269,18 @@ class Drift:
             jnp.broadcast_to(kick, Sz.shape),
             (4.0 * c.J / c.N) * Sz,
         ], axis=-1)
-        dz = jnp.cross(z, B)
+        return -B
+
+    @property
+    def field(self):
+        """The precession field for the rotation stepper of `twax.solve` (App. D).
+
+        ``None`` with the co-moving dissipator, which is not a precession.
+        """
+        return None if self.gamma else self._precession
+
+    def __call__(self, t, z, args):
+        dz = jnp.cross(self._precession(t, z), z)
         if self.gamma:
             dz = dz + self._dissipator(t, z)
         return dz

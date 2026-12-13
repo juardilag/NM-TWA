@@ -33,6 +33,7 @@ Run:  python run.py --help
 from __future__ import annotations
 
 import argparse
+import inspect
 import os
 import time
 
@@ -175,6 +176,9 @@ def measure(
         save_every=save_every, observables={"A": A}, project=None if case.linear else twax.renormalize("spin"),
         mem_float32=False,   # double-precision memory history, as the data were made
     )
+    # Linearized spins do not rotate: keep the Heun step (the only one in older twax).
+    if case.linear and "stepper" in inspect.signature(twax.solve).parameters:
+        solve_kw["stepper"] = "heun"
 
     n_batch = int(np.ceil(n_traj / batch))
     per_batch_C, per_batch_chi, weights = [], [], []
