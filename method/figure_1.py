@@ -5,7 +5,7 @@ input is a microscopic reservoir rather than a Lindblad master equation.
 
 WHAT EACH PANEL HAS TO CARRY, and why it is drawn and not written:
 
-  (a) a generic driven system (H_S drawn as a well with its levels in
+  (a) a generic system (H_S drawn as a well with its levels in
       the box; nothing of the bath inside it) coupled through A to a bath drawn
       as its J(omega): an Ohmic background with a resonance. Over J, in blue,
       the frequencies at which A acts, broad and with two peaks; the bullets
@@ -56,7 +56,7 @@ AX_LW = 0.8                # the axes of every mini panel
 
 # --- layout, and the one place it is load-bearing ---------------------------
 FIG_H = 2.0
-_L, _R, _TOP, _BOT, _WS = 0.012, 0.988, 0.855, 0.02, 0.13
+_L, _R, _TOP, _BOT, _WS = 0.012, 0.988, 0.855, 0.02, 0.09
 # Axes box in inches. Four panels share (_R - _L) of the canvas with `wspace`
 # measured in units of the average axes width, so 4w + 3*_WS*w = _R - _L.
 _AX_W = TWO_COLUMN * (_R - _L) / (3 + 2 * _WS)
@@ -69,6 +69,11 @@ _AX_H = FIG_H * (_TOP - _BOT)
 # than fitting it by eye means the sphere stays round if the canvas changes.
 SPH = _AX_W / _AX_H
 
+# One grid for the three panels: every plot stands on BASE, the plots of (a) and (c) reach
+# BASE + HIGH (those of (b) are lower, under the equations), and the symbol and the name
+# under each plot sit on the rows ROW1 and ROW2.
+BASE, HIGH, ROW1, ROW2 = 0.29, 0.50, 0.17, 0.06
+
 # Panel edges in FIGURE coordinates, and the centre of each gap between them.
 # The three connectors were hardcoded at 0.2535, 0.5, 0.7465 and so sat 0.005
 # right, 0.000 and 0.005 left of their gaps: the outer two leaned inwards by
@@ -76,8 +81,9 @@ SPH = _AX_W / _AX_H
 # see the offset. Derived, they cannot drift when the layout changes.
 _W_FRAC = (_R - _L) / (3 + 2 * _WS)
 _GAP = _WS * _W_FRAC
-_EDGES = [(_L + i * (_W_FRAC + _GAP), _L + i * (_W_FRAC + _GAP) + _W_FRAC)
-          for i in range(3)]
+RATIOS = (0.95, 1.10, 0.95)   # mean 1; (b) is wider, for the first equation to fit with margins
+_EDGES = [(_L + sum(RATIOS[:i]) * _W_FRAC + i * _GAP,
+           _L + sum(RATIOS[:i + 1]) * _W_FRAC + i * _GAP) for i in range(3)]
 ARROW_X = [(_EDGES[i][1] + _EDGES[i + 1][0]) / 2 for i in range(2)]
 ARROW_Y = (_TOP + _BOT) / 2
 
@@ -214,7 +220,7 @@ def _eq_pieces(ax, y, pieces, fontsize=LAB):
 
 # ------------------------------------------------------------------ the stages
 def panel_a(ax):
-    """A generic driven system, and the reservoir it couples to through A.
+    """A generic system, and the reservoir it couples to through A.
 
     The system is a box with a well and its levels in it, a picture
     of any quantum system and not of one model. The bath is outside the
@@ -222,28 +228,18 @@ def panel_a(ax):
     in the system's colour, the frequencies at which A acts: broad and with
     several peaks, so that J varies across them.
     """
-    _stage(ax, "a", "driven system, bath")
+    _stage(ax, "a", "system, bath")
 
-    # The drive, above the system and pointing at it.
-    xd = np.linspace(0, 1, 160)
-    ax.plot(0.035 + 0.26 * xd, 0.792 + 0.035 * np.sin(5.2 * np.pi * xd),
-            lw=LW * 0.8, color=PURPLE, zorder=3)
-    ax.annotate("", xy=(0.165, 0.707), xytext=(0.165, 0.762),
-                arrowprops=dict(arrowstyle="-|>", lw=LW_THIN, color=PURPLE,
-                                mutation_scale=6, shrinkA=0, shrinkB=0))
-    ax.text(0.325, 0.792, r"$\Omega$", fontsize=LAB, ha="left", va="center",
-            color=PURPLE)
-
-    ax.text(0.71, 0.86, r"Gaussian bath", fontsize=SMALL + 0.5,
+    ax.text(0.71, 0.885, r"Gaussian bath", fontsize=SMALL + 0.5,
             ha="center", va="center", color=TEAL)
 
     # The system box. Nothing of the bath is inside it.
-    ax.add_patch(FancyBboxPatch((0.045, 0.290), 0.235, 0.400,
+    ax.add_patch(FancyBboxPatch((0.048, BASE + 0.008), 0.235, HIGH - 0.016,
                                 boxstyle="round,pad=0.008,rounding_size=0.03",
                                 lw=0.7, ls=(0, (2.5, 2)), edgecolor="0.62",
                                 facecolor="none", zorder=2))
-    ax.text(0.1625, 0.17, r"$\hat H_S$", fontsize=LAB, ha="center", color=BLUE)
-    ax.text(0.1625, 0.06, "system", fontsize=SMALL, ha="center", color=BLUE)
+    ax.text(0.1655, ROW1, r"$\hat H_S$", fontsize=LAB, ha="center", color=BLUE)
+    ax.text(0.1655, ROW2, "system", fontsize=SMALL, ha="center", color=BLUE)
 
     # H_S AS A PARTICLE IN A WELL: an anharmonic potential with its levels,
     # the textbook picture of a quantum system. Computed, not
@@ -251,8 +247,8 @@ def panel_a(ax):
     # ratio of the two blue peaks over J(omega) on the right, so the two blue
     # arrows are the transitions at those peaks.
     q, V, E = _well()
-    px = lambda u: 0.052 + 0.222 * (u - q[0]) / (q[-1] - q[0])
-    py = lambda e: 0.302 + 0.375 * e / V_TOP
+    px = lambda u: 0.0545 + 0.222 * (u - q[0]) / (q[-1] - q[0])
+    py = lambda e: BASE + 0.02 + (HIGH - 0.04) * e / V_TOP
     inside = V <= V_TOP
     for n in range(3):
         turn = q[V <= E[n]]
@@ -264,13 +260,13 @@ def panel_a(ax):
                                     shrinkA=0, shrinkB=0), zorder=6)
 
     # The coupling to the reservoir, drawn as the operator it is.
-    ax.annotate("", xy=(0.445, 0.495), xytext=(0.290, 0.495),
+    ax.annotate("", xy=(0.450, BASE + HIGH / 2), xytext=(0.300, BASE + HIGH / 2),
                 arrowprops=dict(arrowstyle="<->", lw=LW_THIN, color="0.4",
                                 mutation_scale=8))
-    ax.text(0.3675, 0.565, r"$\hat A$", fontsize=LAB, ha="center")
+    ax.text(0.375, BASE + HIGH / 2 + 0.07, r"$\hat A$", fontsize=LAB, ha="center")
 
     # The bath, AS ITS SPECTRAL DENSITY, and the frequencies of A over it.
-    axi = _mini(ax, [0.46, 0.29, 0.50, 0.44])
+    axi = _mini(ax, [0.46, BASE, 0.50, HIGH])
     w = np.linspace(0, 1, 400)
     J = J_of(w)
     jmax = J.max()
@@ -285,9 +281,9 @@ def panel_a(ax):
                  clip_on=False)
     axi.set_xlim(-0.02, 1.02)
     axi.set_ylim(-0.03, 1.30)
-    ax.text(0.71, 0.17, r"$J(\omega)$", fontsize=LAB, ha="center",
+    ax.text(0.71, ROW1, r"$J(\omega)$", fontsize=LAB, ha="center",
             color=TEAL)
-    ax.text(0.71, 0.06, "spectral density", fontsize=SMALL, ha="center",
+    ax.text(0.71, ROW2, "spectral density", fontsize=SMALL, ha="center",
             color=TEAL)
     XA = 0.80
     axi.text(XA, 0.36 * J_of(XA) / jmax, r"$\hat A$", fontsize=LAB, color=BLUE,
@@ -308,12 +304,12 @@ def panel_b(ax):
 
     # Eqs. (semiclassical_eom) and (force) for one coupling operator A. The
     # noise and the memory integral carry the colours of their panels below.
-    _eq_pieces(ax, 0.905, fontsize=SMALL + 0.5, pieces=[
+    _eq_pieces(ax, 0.885, fontsize=SMALL - 0.4, pieces=[
         (r"$\dot\phi_\mu=\{\phi_\mu,$", "black", 0.008),
         (r"$H_S$", BLUE, 0.002),
         (r"$\}_p+\big(\{\phi_\mu,A\}_p\,F^*+{\rm c.c.}\big)$", "black"),
     ])
-    _eq_pieces(ax, 0.745, fontsize=SMALL + 0.5, pieces=[
+    _eq_pieces(ax, 0.735, fontsize=SMALL - 0.4, pieces=[
         (r"$F(t)=$", "black"),
         (r"$\xi(t)$", TEAL),
         (r"$-$", "black"),
@@ -352,15 +348,15 @@ def panel_b(ax):
                  transform=axi.transAxes)
         return axi
 
-    mini([0.57, 0.29, 0.37, 0.37], SR, PURPLE)
-    ax.text(0.755, 0.17, r"$\Sigma^{R}(\tau)$", fontsize=LAB, ha="center",
+    mini([0.56, BASE, 0.38, 0.36], SR, PURPLE)
+    ax.text(0.75, ROW1, r"$\Sigma^{R}(\tau)$", fontsize=LAB, ha="center",
             color=PURPLE)
-    ax.text(0.755, 0.06, "memory", fontsize=SMALL, ha="center", color=PURPLE)
+    ax.text(0.75, ROW2, "memory", fontsize=SMALL, ha="center", color=PURPLE)
 
-    mini([0.07, 0.29, 0.37, 0.37], NK, TEAL)
-    ax.text(0.255, 0.17, r"$\overline{\xi(\tau)\,\xi^*(0)}$", fontsize=LAB,
+    mini([0.06, BASE, 0.38, 0.36], NK, TEAL)
+    ax.text(0.25, ROW1, r"$\overline{\xi(\tau)\,\xi^*(0)}$", fontsize=LAB,
             ha="center", color=TEAL)
-    ax.text(0.255, 0.06, "noise", fontsize=SMALL, ha="center", color=TEAL)
+    ax.text(0.25, ROW2, "noise", fontsize=SMALL, ha="center", color=TEAL)
 
 
 def panel_c(ax):
@@ -380,7 +376,7 @@ def panel_c(ax):
     # variables phi_mu, phi_nu (the phi of panel (b)), with the sampled initial conditions
     # as dots. A tilted, squeezed Gaussian, so it reads as no particular state.
     rng = np.random.default_rng(7)
-    axw = _mini(ax, [0.07, 0.30, 0.33, 0.56])
+    axw = _mini(ax, [0.08, BASE, 0.33, HIGH])
     ang, sa, sb = 0.6, 0.26, 0.115
     R = np.array([[np.cos(ang), -np.sin(ang)], [np.sin(ang), np.cos(ang)]])
     C = R @ np.diag([sa ** 2, sb ** 2]) @ R.T
@@ -403,13 +399,13 @@ def panel_c(ax):
     axw.set_ylim(0, 1.12)
     axw.text(1.02, 0.0, r"$\phi_\mu$", fontsize=LAB, ha="left", va="center",
              transform=axw.transAxes)
-    axw.text(-0.04, 1.0, r"$\phi_\nu$", fontsize=LAB, ha="right", va="top",
+    axw.text(0.0, 1.03, r"$\phi_\nu$", fontsize=LAB, ha="center", va="bottom",
              transform=axw.transAxes)
-    ax.text(0.235, 0.19, r"$\rho_W(t=0)$", fontsize=LAB, ha="center")
-    ax.text(0.235, 0.06, "initial sampling", fontsize=SMALL, ha="center", color="0.35")
+    ax.text(0.245, ROW1, r"$\rho_W(t=0)$", fontsize=LAB, ha="center")
+    ax.text(0.245, ROW2, "initial sampling", fontsize=SMALL, ha="center", color="0.35")
 
     # ------------------------------------------------------------ the ensemble
-    axi = _mini(ax, [0.53, 0.30, 0.42, 0.56])
+    axi = _mini(ax, [0.56, BASE, 0.38, HIGH])
     # The average is the real NM-TWA curve of Fig. 2(b) at g = 0.6 omega_0 (one
     # atom, star correction), band = its standard error. The grey trajectories
     # are schematic: each follows the average with its own amplitude, frequency
@@ -444,14 +440,15 @@ def panel_c(ax):
     axi.set_ylim(allv.min() - pad, allv.max() + pad)
     axi.text(1.0, -0.04, r"$t$", fontsize=LAB, ha="right", va="top",
              transform=axi.transAxes)
-    ax.text(0.74, 0.19, r"$\langle\hat{\mathcal{O}}(t)\rangle$", fontsize=LAB,
+    ax.text(0.75, ROW1, r"$\langle\hat{\mathcal{O}}(t)\rangle$", fontsize=LAB,
             ha="center", color=TEAL)
-    ax.text(0.74, 0.06, "average", fontsize=SMALL, ha="center", color=TEAL)
+    ax.text(0.75, ROW2, "average", fontsize=SMALL, ha="center", color=TEAL)
 
 
 def build():
     mpl.rcParams.update(FONT)
-    fig, axes = plt.subplots(1, 3, figsize=(TWO_COLUMN, FIG_H))
+    fig, axes = plt.subplots(1, 3, figsize=(TWO_COLUMN, FIG_H),
+                             gridspec_kw=dict(width_ratios=RATIOS))
     # Layout first: panel (b) places its equation from rendered text widths.
     fig.subplots_adjust(left=_L, right=_R, top=_TOP, bottom=_BOT, wspace=_WS)
     for ax, fn in zip(axes, (panel_a, panel_b, panel_c)):

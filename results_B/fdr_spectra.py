@@ -52,7 +52,7 @@ FIG4 = (
     ("f6_ax_n_N512_s*",      r"$a_x$, normal",            BAND,       FLOOR,     0.1),
     ("f6_sx_n_N512_s*",      r"$\sigma^x$, normal",       BAND,       FLOOR,     0.1),
     ("f6_ax_s_g1.2_N512_s*", r"$a_x$, superradiant",      (0.6, 1.4), GAP_FLOOR, None),
-    ("f6_sx_s_g1.2_N512_s*", r"$\sigma^x$, superradiant", (1.6, 3.4), GAP_FLOOR, None),
+    ("f8_sx_tau400_s*",      r"$\sigma^x$, superradiant", (1.6, 3.4), GAP_FLOOR, None),
 )
 # Bath on the cavity (App. D): normal phase a_x and sigma^x, superradiant a_x.
 CAVITY = (

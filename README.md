@@ -1,21 +1,26 @@
-# Solving non-Markovian open quantum dynamics with phase space methods
+# A TWA solver of open quantum many-body dynamics beyond Lindblad paradigm
 
-Code, data and figures of the paper *Solving non-Markovian open quantum dynamics with
-phase space methods*, arXiv:XXXX.XXXXX.
+Code, data and figures of the paper *A TWA solver of open quantum many-body dynamics
+beyond Lindblad paradigm*, arXiv:XXXX.XXXXX.
 
-We introduce a non-Markovian truncated Wigner approximation (NM-TWA), a four-step
-recipe in which a bath in a Gaussian state, with a coupling linear in its operators, is
-integrated out exactly and only the system is treated semiclassically, so that each
-trajectory obeys a generalized Langevin equation with a memory kernel and a colored
-noise. In the dissipative Dicke model, NM-TWA matches the exact solution for thirty
-atoms and the exact photon number near the superradiant transition, and in the cases
-tested the polaritons obey the quantum fluctuation–dissipation relation unless the
-bath damps them only weakly. For a Lipkin–Meshkov–Glick (LMG) model driven across its
-critical point, NM-TWA needs no Floquet basis and follows a numerically exact solution
-(hierarchical equations of motion), with an error that shrinks for larger numbers of
-spins, also where the Redfield equation is unstable. Since the trajectories
-are independent and their cost grows at most about linearly with the number of atoms,
-NM-TWA runs efficiently on graphics processing units (GPUs).
+We introduce a non-Markovian truncated Wigner approximation (NM-TWA) for driven quantum
+systems coupled to baths with memory. The bath consists of harmonic modes in a Gaussian
+state and couples linearly to the system, so it can be integrated out exactly, and the
+semiclassical approximation is applied to the system alone. Each trajectory then obeys a
+generalized Langevin equation, in which the bath enters through a memory kernel and a
+colored noise. Since the number of equations grows linearly with the number of system
+degrees of freedom and the trajectories evolve independently, the simulations run
+efficiently on graphics processing units (GPUs).
+
+We test the method on the dissipative Dicke model and on a Lipkin–Meshkov–Glick (LMG)
+model driven periodically across its critical point. In the Dicke model, NM-TWA agrees
+with the exact polarization dynamics of thirty atoms and with the exact photon number
+near the superradiant transition. With a thermal bath on the atoms, the spectra follow
+the quantum fluctuation–dissipation relation, with small deviations around the lower
+polariton of the superradiant phase. In the driven LMG model, NM-TWA follows the
+numerically exact solution of the hierarchical equations of motion (HEOM) over the whole
+range of drive frequencies, including those where the Lindblad equation departs from it,
+and the typical difference decreases as the number of spins grows.
 
 ## Folder map
 
@@ -28,8 +33,8 @@ in parentheses.
 | [`method/`](method/) | Fig. 1 (`fig:protocol`), Sec. II |
 | [`results_A/`](results_A/) | Fig. 2 (`fig:rabi`), Sec. III A (`sec:dicke_cavity`); Fig. 3 (`fig:exponents`), Sec. III B 1; their entries in [Convergence](#convergence) |
 | [`results_B/`](results_B/) | Fig. 4 (`fig:fdr`), Sec. III B 2 (`sec:thermalization`); its entry in [Convergence](#convergence) |
-| [`results_C/`](results_C/) | Fig. 5 (`fig:methods`), Sec. III C; App. C (`app:lmg`) and Table I (`tab:lmg`); its entry in [Convergence](#convergence) (the appendix figure `fig:lmgsub` was removed on 2026-12-11) |
-| [`app_spin/`](app_spin/) | lowering-operator test of the removed appendix "Spins one-half" (`app:spin`, cut 2026-12-11); nothing in the paper rests on it |
+| [`results_C/`](results_C/) | Fig. 5 (`fig:methods`), Sec. III C; App. C (`app:lmg`) and Table I (`tab:lmg`); its entry in [Convergence](#convergence) |
+| [`app_spin/`](app_spin/) | test of the star-product correction for a lowering operator, not used in the paper |
 | [`app_cavity/`](app_cavity/) | Fig. 6 (`fig:persp`), App. B (`app:cavity`); the batch-size check in [Convergence](#convergence) |
 | [`app_performance/`](app_performance/) | Fig. 7 (`fig:cost`), App. D 2 (`app:cost`) |
 
@@ -45,7 +50,7 @@ the script that reads it.
 
 ## Environment
 
-This repository holds the scripts, data and figures of the paper; the manuscript is not included. The
+This repository holds the scripts, data and figures of the paper, without the manuscript. The
 simulations use [twax](https://github.com/juardilag/twax), the NM-TWA library, which is
 developed separately and released after the paper. Install the version used for the
 paper:
@@ -58,15 +63,15 @@ pip install "twax @ git+https://github.com/juardilag/twax.git@28168b6"
 
 App. D 1 of the paper states the noise synthesis, the integrator and the memory sum,
 and the twax repository documents their implementation. Most data were produced with
-earlier versions of the library, some of them while it was called `keldax`; the cluster
-scripts (`ccr_*.sbatch`) keep that name. The current version gives the same results
+earlier versions of the library, some of them while it was called `keldax`, and some
+cluster scripts (`ccr_*.sbatch`) keep that name. The current version gives the same results
 within the statistical errors (each folder README says how this was checked). The
 scripts pass `mem_float32=False`, so the memory history is kept in double precision as
-in the paper; the default of twax stores it in single precision.
+in the paper, whereas twax stores it in single precision by default.
 
 [`environment.yml`](environment.yml) pins the versions used for the paper and installs
 the CPU build of JAX, which is enough for everything in the quick start. The production
-runs need an NVIDIA GPU; the file says how to install the CUDA build.
+runs need an NVIDIA GPU, and the file says how to install the CUDA build.
 
 Scripts are run from inside their folder with
 
@@ -92,7 +97,7 @@ done
 (cd app_spin && PYTHONPATH=.:.. python lowering.py --report)
 ```
 
-The first loop overwrites `figures/figure_*.pdf` (and some `.png`) in place; the
+The first loop overwrites `figures/figure_*.pdf` (and some `.png`) in place. The
 regenerated figures are identical to the shipped ones (up to sub-pixel text placement
 with other matplotlib versions). The second prints, folder by
 folder, the numbers the paper quotes, each labelled with the paper item (LaTeX label)
@@ -100,8 +105,8 @@ it supports.
 
 ## Convergence
 
-This section was an appendix of the paper (App. D 2, removed from the manuscript on
-2026-12-11). It is kept here as the record of the settings and checks behind each figure.
+This section records the numerical settings and the convergence checks behind each figure,
+to which the data availability statement of the paper refers.
 
 | Fig. | trajectories | dt | τ_mem | ω_max | nodes |
 |---|---|---|---|---|---|
@@ -114,8 +119,8 @@ The columns give the number of trajectories, the time step dt, the memory cutoff
 the frequency ceiling ω_max and the number of nodes of the midpoint quadrature of the
 frequency integrals. Fig. 6(a) uses the settings of Fig. 2(b); Fig. 6(b) uses 6×10⁴
 trajectories with the same dt, up to g = 2.8 ω₀ (the converged range at this dt; see
-`app_cavity/README.md`). Table I uses the settings of Fig. 5 (the appendix figure `fig:lmgsub`, which used them too,
-was removed on 2026-12-11). Exceptions are stated below and in the Performance appendix.
+`app_cavity/README.md`). Table I uses the settings of Fig. 5. Exceptions are stated below, and the settings of
+Fig. 7 in App. D 2 of the paper.
 
 Where an exact solution exists, its difference from NM-TWA bounds the combined error of
 these settings and of the truncation.
@@ -125,10 +130,11 @@ these settings and of the truncation.
   makes the standard errors of these figures, computed as if the trajectories were
   independent, up to a fifth too small, but runs with batches of 4000 to 16000
   trajectories agree with batches of 8000 within about two standard errors at every time
-  (`app_cavity/batch_check.py --report`).
+  (`app_cavity/batch_check.py --report`). Halving the time step changes the curves of
+  Fig. 2 by at most 0.01 (`results_A/dt_check.py --report`).
 - **Fig. 3.** The reference is the N → ∞ solution of Sec. III B 1, with J_γ(ω) cut at the
   same ω_max. We use dt = 0.01/ω_z and τ_mem = 1000/ω_z at the two smallest δ with the
-  atomic bath and at T = 2 ω_z, and dt = 0.005/ω_z for the inset (`results_A/dt_check.py`).
+  atomic bath and at T = 2 ω_z, and dt = 0.005/ω_z for the inset (`results_A/paper_numbers.py`).
 - **Fig. 4.** No exact solution is available for the spectra, so we halved the time step
   and lengthened the memory cutoff until the results no longer changed, as Sec. II
   prescribes. The spectra are measured after a waiting time of 1200/ω₀ in the normal
@@ -139,8 +145,11 @@ these settings and of the truncation.
   1.5 standard errors (a_x at ω₋: 0.854 ± 0.008, 0.840 ± 0.008, 0.847 ± 0.007;
   σˣ at ω₋: 0.846 ± 0.005, 0.849 ± 0.002, 0.853 ± 0.003; σˣ at ω₊: 0.9953, 0.9933,
   0.9949 ± 0.002; 8 runs each) and leave the tilt of the a_x ratio across ω₋
-  unchanged, so that tilt is not numerical.
-- **Fig. 5 and Table I.** The reference is the solution of HEOM, which is exact for the fitted
+  unchanged, so that tilt is not numerical. These checks of σˣ use a correlation window
+  of 80/ω₀. Fig. 4 draws the superradiant σˣ from runs with a window of 400/ω₀ (`f8_*`),
+  which resolves the width of its upper peak and gives 0.851 ± 0.006 at ω₋ and
+  1.004 ± 0.005 at ω₊.
+- **Fig. 5 and Table I.** The reference is the HEOM solution, which is exact for the fitted
   bath correlation function once the hierarchy is converged. We fit the correlation
   function of Sec. III C at lags up to 12/U by four exponentials, with a largest error of
   5×10⁻³ relative to its maximum, and truncate the hierarchy of auxiliary density
@@ -161,7 +170,7 @@ these settings and of the truncation.
   | HEOM depth 3 → 4 at Ω = 3U | 0.6865 → 0.6853 (change 1.3×10⁻³; \|NM-TWA − HEOM\| = 0.015) | `crit_L4/heom_N64_S1.00_D0.30_W3.000.npy` | `ccr_crit_conv.sbatch` task 4 |
   | Fit of C(τ) by four exponentials | largest error 4.5×10⁻³ of its maximum, lags ≤ 12/U | stored in each HEOM file | `delta_scan.py` |
   | Spin sampling: N spins 1/2 (dTWA) vs Gaussian collective | Ω = 1.6, 2.3, 3.8 U: +0.0008, −0.0006, +0.0014 | `crit_T3200/twad_*` | `ccr_crit6.sbatch` task 12 |
-| Statistical error of NM-TWA (4000 trajectories, one seed for all Ω) | the dTWA runs above are independent runs of 4000 trajectories, so their differences (≤ 0.0014, rms 0.0010) bound the standard error at about 0.001, below the width of the 1.3 pt NM-TWA line of Fig. 5 (about 0.009 on its axis); no band drawn. With one seed the statistical errors are correlated along Ω | the same | the same |
+  | Statistical error of NM-TWA (4000 trajectories, one seed for all Ω) | the dTWA runs above are independent runs of 4000 trajectories, and their differences (≤ 0.0014, rms 0.0010) put the standard error at about 0.001, below the width of the NM-TWA line of Fig. 5 (about 0.009 on its axis). With one seed the statistical errors are correlated along Ω | the same | the same |
   | System size N = 32 → 64, \|NM-TWA − HEOM\|/HEOM | median 3.7% → 2.1%, largest 15% → 7.8% (26 common Ω) | `crit_T3200/{heom,twa}_N32_*` | `ccr_crit3.sbatch` tasks 13–25 |
   | Floquet master equations: harmonics and RK4 steps per period | K_max 400 → 600 and 4096 → 16384 steps move Redfield at Ω = 0.01U by < 10⁻⁴ | — | `axis_x._floquet_res` |
   | Floquet Redfield (`redfield.py`) vs an independent time-domain Redfield | N = 16, run 400/U, Ω = 0.6–8U: within 0.04% | `redfield_check/check2_N16.log` | `redfield_check/tcl2.py`, `check2.py` |
@@ -203,7 +212,7 @@ per point, so a preempted task repeats only itself.
 
 ```bibtex
 @article{NMTWA,
-  title   = {Solving non-Markovian open quantum dynamics with phase space methods},
+  title   = {A TWA solver of open quantum many-body dynamics beyond Lindblad paradigm},
   author  = {...},
   journal = {arXiv:XXXX.XXXXX},
   year    = {2026}

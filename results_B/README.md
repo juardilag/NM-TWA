@@ -19,7 +19,7 @@ PYTHONPATH=.:.. python paper_numbers.py   # numbers of Sec. III B 2 and of App. 
 
 Each line of `paper_numbers.py` starts with the label of the part of `main.tex` it
 supports (`sec:thermalization`, `fig:fdr`, `app:checks`, `tab:settings`). The paper uses the
-`f6_*` files. The N = 128 runs (superradiant phase at g = 2 ω₀, temperature scan, waiting times,
+`f6_*` and `f8_*` files. The N = 128 runs (superradiant phase at g = 2 ω₀, temperature scan, waiting times,
 classical noise, linearized equations, bath on the cavity) are further checks that the paper
 does not quote.
 
@@ -38,7 +38,8 @@ does not quote.
 ## How the ratio is read
 
 Fig. 4 is at N = 512, with g = 0.4 ω₀ (normal) or 1.2 ω₀ (superradiant), eight seeds
-(`_s101` to `_s808`) and 1000 to 4000 trajectories per seed (files `f6_*`). The other cells,
+(`_s101` to `_s808`) and 1000 to 4000 trajectories per seed (files `f6_*`, and `f8_*` for σ^x in the
+superradiant phase, whose longer correlation window τ_max = 400/ω₀ resolves the upper-polariton peak). The other cells,
 which `paper_numbers.py` reads, are at N = 128 and g = 0.4 ω₀ or 2.0 ω₀.
 
 All cells are at T = 0.3 ω₀ (except the temperature scan), γ = 0.1 and s = 1/2, with ω_c = 2 ω₀ for the bath on the atoms
@@ -64,7 +65,8 @@ FN = `paper_numbers.py`, F4 = `figure_4.py`.
 
 | Files | Content | Made by | Read by | Used for |
 |---|---|---|---|---|
-| `f6_{ax,sx}_n_N512_*`, `f6_{ax,sx}_s_g1.2_N512_*` | atomic bath, a_x and σ^x, N = 512, normal (g = 0.4, t_w = 1200) and superradiant (g = 1.2, mean-field start, t_w = 4800) | `ccr_fdr6.sbatch` | F4, FN | Fig. 4 |
+| `f6_{ax,sx}_n_N512_*`, `f6_{ax,sx}_s_g1.2_N512_*` | atomic bath, a_x and σ^x, N = 512, normal (g = 0.4, t_w = 1200) and superradiant (g = 1.2, mean-field start, t_w = 4800) | `ccr_fdr6.sbatch` | F4, FN | Fig. 4 (`f6_sx_s_*`: checks only) |
+| `f8_sx_tau400_*` | as `f6_sx_s_g1.2_N512_*`, with τ_max = 400/ω₀ | `ccr_fdr8.sbatch` | F4, FN | Fig. 4 |
 | `t030_uspcn_*`, `t030_uspnn_*` | atomic bath, a_x and σ^x, normal phase, t_w = 1200 | `--where spin --probe {cavity,sx} --phase normal --N 128 --temp 0.30 --omega-c 2 --eps {0.2,0.5} --t-p 1200 --window 500 --tau-max 400 --w-max 3` | FN | checks at N = 128 |
 | `t030_uspcs_tp4800_*` | atomic bath, a_x, superradiant, t_w = 4800 | `--where spin --probe cavity --phase superradiant --N 128 --temp 0.30 --omega-c 2 --eps 0.2 --w-max 3 --tau-max 400 --window 500 --t-p 4800` | FN | excess at the lower polariton |
 | `t030_uspcs_tp{19200,38400}_*` | the same after t_w = 19200 and 38400 | as above with `--t-p TP` | FN | eightfold waiting time |
