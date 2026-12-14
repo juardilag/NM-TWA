@@ -118,7 +118,7 @@ def plot():
     ax.grid(True, lw=0.5, alpha=0.2)
     ax.set_axisbelow(True)
     # Headroom above the curves holds the key, inside the axes as in figure 2(a).
-    ax.set_ylim(-0.55, 1.02)
+    ax.set_ylim(-0.55, 1.14)
     ax.set_yticks([-0.5, 0.0, 0.5, 1.0])
     # Line styles and markers are named in the caption (author, 2026-10-30).
     couplings = [Line2D([], [], color=G_COLOUR[g], lw=2.0,
@@ -135,9 +135,9 @@ def plot():
         bx.plot(g, [r[key][0] for r in rows], ls, color=GREY, lw=1.3, marker="o", ms=2.5)
     gc = rows[0]["g"] / rows[0]["g_over_gc"]
     bx.axvline(gc, color=GREY, lw=0.6, alpha=0.6)
-    bx.text(gc + 0.06, 0.19, r"$g_c$", va="top")
+    bx.text(gc + 0.06, 0.215, r"$g_c$", va="top")
     bx.set_xlim(0, g.max())
-    bx.set_ylim(0, 0.2)
+    bx.set_ylim(0, 0.23)                   # top tick clear of the panel letter, as in (a)
     bx.set_xlabel(r"$g/\omega_0$")
     bx.set_ylabel(r"$|\delta\langle\hat\sigma^x\rangle|_{\max}$")
     bx.set_yticks([0, 0.1, 0.2])
