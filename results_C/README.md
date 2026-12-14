@@ -136,7 +136,7 @@ scan: Δ_s = U in Fig. 5, and all three in `tab:lmg`.
   every 1U above, plus 0.1, 1.5, 3.4, 4.5 and 5.5U. The Redfield markers are drawn
   between them. All computed points enter the printed errors and `tab:lmg`.
 - **Errors.** The errors are taken at the HEOM frequencies. At Δ_s = 0 the Lindblad
-  and Redfield grids miss two of them, 0.95 and 1.05U, which `tab:lmg` notes.
+  and Redfield grids miss two of them, 0.95 and 1.05U.
 - **Statistical errors.** The standard error of the NM-TWA order parameter was not
   saved: `delta_scan.twa` stores only the value and the number of trajectories (4000).
   All frequencies use the same seed. The only shipped evidence for the caption
