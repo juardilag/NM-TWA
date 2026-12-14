@@ -73,21 +73,20 @@ separately, because the vacuum is the stationary state of the damped cavity.
 
 ## General coupling scan (App. B, last paragraph)
 
-`ccr_starscan_general.sbatch` (job 27020559, 2026-12-05) runs `star_scan.py` for five
+`star_scan.py` (rotation step, 2026-12-13; first run as `ccr_starscan_general.sbatch`, Heun step, in the git history) covers for five
 (kappa, omega_z) = (1, 0.4), (0.5, 0.4), (2, 0.4; dt = 0.005), (1, 0.2), (1, 0.8) omega_0,
 15 couplings up to 5 omega_0, 60000 trajectories. Output: `data/star_general/star_scan_general_k*_w*.json`
 (max and rms deviation of <sigma^x>(t) from the exact solution for plain, star, identity, star_identity).
-The trajectory part alone first exceeds plain at 2.57, 2.27, 2.82, 2.60, 3.10 g_c (same order of cases); both parts
-first exceed plain at 3.72, 3.05, never, 4.69, 3.08 g_c, so they stay below plain up to at least 2.5 g_c in every case.
-Fig. 6(b) plots the (1, 0.4) case: both parts <= 0.0052 for g <= 0.8 omega_0, plain 0.123 at 0.8. `data/star_general/k*_w*.json` (no prefix) are earlier local runs at 20000 trajectories.
+The trajectory part alone first exceeds plain at 2.58, 2.27, 2.85, 2.61, 3.31 g_c (same order of cases); both parts
+first exceed plain at 3.75, 3.07, never, 4.66, 3.12 g_c, so they stay below plain up to at least 2.5 g_c in every case.
+Fig. 6(b) plots the (1, 0.4) case: both parts <= 0.0052 for g <= 0.8 omega_0, plain 0.123 at 0.8.
 
-## Strong-coupling time step (App. B, Fig. 6(b))
+## Time step of the scan (Fig. 6(b))
 
-Above about 3 omega_0 the uncorrected and propagated-cavity runs are not converged at dt = 0.01
-(plain 0.137 at 5 omega_0 falls to 0.014 at dt = 0.0025); the corrected run is. Runs at g = 2.2-5.0:
-`star_scan_fine_k1.0_w0.4.json` (dt 0.01), `star_scan_dt0.005{a,b}_*`, `star_scan_dt0.0025_*` (local, 60000
-trajectories) and `star_scan_dt0.00125_g*_*` (`ccr_starscan_dt.sbatch`, job 27122429; agrees with dt 0.0025
-within about 0.01). `star_scan_converged_k1.0_w0.4.json` merges the general scan (dt 0.01) for g <= 2.8 with
-dt 0.0025 for g >= 3.2. Fig. 6(b) draws it up to g = 2.8 omega_0 (3.1 g_c, author 2026-12-11), where every point
-has the settings of Fig. 2(b); the crossing near 3.2 omega_0 (3.6 g_c), quoted in App. B as "in further runs
-with a smaller time step", comes from the same file. `paper_numbers.py` prints both.
+`star_scan_fine_k1.0_w0.4.json` adds couplings between 2.2 and 4.5 omega_0 at dt = 0.01, and
+`star_scan_dt0.005_k1.0_w0.4.json` repeats g = 1.8, 2.8, 3.2, 3.6, 4.0 and 5.0 at half the step: the deviation changes by
+at most 0.017 without the correction (at 2.8) and 0.010 with it (at 1.8), and the order of the two is the same at every
+coupling. `star_scan_converged_k1.0_w0.4.json` joins the general and the fine scan, all at dt = 0.01. Fig. 6(b)
+draws it up to g = 2.8 omega_0 (3.1 g_c, author 2026-12-11); the correction increases the deviation above about 3.3
+omega_0 (3.6 g_c). `paper_numbers.py` prints both. With the Heun step used before, the runs above 3 omega_0
+needed dt = 0.0025.

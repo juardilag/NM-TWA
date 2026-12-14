@@ -1,7 +1,7 @@
 #!/bin/bash
-# Fig. 8 (ccr_v2.sbatch): five independent runs of every part, on the H100 80GB HBM3 of
+# Fig. 7 (ccr_v2.sbatch): five independent runs of every part, on the H100 80GB HBM3 of
 # the 8-GPU nodes (selected by their CPU), the A100 and the L40S. Run on the cluster
-# from the app_performance directory, with keldax importable.
+# from the app_performance directory, with twax importable.
 cd "$(dirname "$0")"
 GC="--partition=general-compute --qos=general-compute"
 SC="--partition=scavenger --qos=scavenger --requeue"

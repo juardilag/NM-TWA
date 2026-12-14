@@ -201,7 +201,7 @@ def twa(N, D, ws, n_traj=4000, classical=False, discrete=False):
         c = case_at(N, D, w, base)
         object.__setattr__(c, "classical", classical)
         o = R.twa_run(c, kind="bath", n_traj=n_traj, t_max=t_max,
-                      save_every=5, batch=32)
+                      save_every=5, batch=int(os.environ.get("TWA_BATCH", 32)))
         t, zz = np.asarray(o["t"]), np.asarray(o["szz"])
         late = t > t[-1] - t_late
         np.save(p, np.array([np.sqrt(zz[late].mean()), n_traj], float))

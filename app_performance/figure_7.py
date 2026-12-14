@@ -29,9 +29,10 @@ import window as fw  # noqa: E402
 # in the folders without suffix.
 SUFFIX = "_v2"
 OUT = os.path.join(HERE, "figures", "figure_7.pdf")
-# Separate-spin extension runs (b) share 8-GPU nodes and can be slowed by contention:
-# a run is kept only if its overlap point is within this fraction of the campaign.
-OVERLAP_TOL = 0.05
+# Separate-spin jobs (b) share 8-GPU nodes, and single runs came out about twice as slow as
+# their repeats: a run is kept only if its largest size is within this fraction of the median
+# of the runs with the same settings.
+OUTLIER_TOL = 0.05
 TWA_REP = rs.REP + SUFFIX
 fw.DATA = fw.DATA + SUFFIX
 TWO_COLUMN, HEIGHT = 7.0, 1.85          # one row of three, as the original figure
@@ -72,6 +73,11 @@ def n1e5_arrays(kind, name):
         return rs.arrays_across_jobs(kind, name, "t_med", rs.HBM3)
     finally:
         rs.REP = rep
+
+
+def not_slowed(t):
+    """Mask of the runs [runs, N] whose largest size is within OUTLIER_TOL of their median."""
+    return np.abs(t[:, -1] / np.median(t[:, -1]) - 1) < OUTLIER_TOL
 
 
 def per_size(kind, name):
@@ -148,6 +154,10 @@ def main():
         else:
             N, t = n1e5_arrays("h100s", name)
             exts = [n1e5_arrays(k, name + suf) for k, suf in N1E5_EXT.get(name, ())]
+        if name.startswith("persite"):
+            ok = not_slowed(t)
+            print(f"  {name}: {int((~ok).sum())} of {len(t)} runs dropped")
+            t = t[ok]
         m, sd = t.mean(0), t.std(0, ddof=1)
         # Extension jobs add sizes beyond the ladder; the first size of each repeats the
         # last one so far as an overlap check.
@@ -156,9 +166,8 @@ def main():
                 continue
             new = Ne > N.max()
             if name.startswith("persite"):
-                ok = np.abs(te[:, 0] / m[-1] - 1) < OVERLAP_TOL
-                print(f"  {name}: {int((~ok).sum())} of {len(te)} runs dropped, overlap "
-                      f"off by {np.round(te[~ok, 0] / m[-1] - 1, 2).tolist()}")
+                ok = not_slowed(te)
+                print(f"  {name} extension: {int((~ok).sum())} of {len(te)} runs dropped")
                 te = te[ok]
             print(f"  {name}: overlap N={int(Ne[0])}: campaign {m[-1]:.2f} s, extension "
                   f"{te[:, 0].mean():.2f} s; added N = {Ne[new].tolist()} "

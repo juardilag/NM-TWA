@@ -1,6 +1,6 @@
 #!/bin/bash
-# Fig. 8 (fig:cost) and the Performance appendix: the NM-TWA arms, double precision
-# throughout (run.py: mem_float32=False). The exact arms of panel (b) do not use keldax
+# Fig. 7 (fig:cost) and the Performance appendix: the NM-TWA arms, double precision
+# throughout (run.py: mem_float32=False). The exact arms of panel (b) do not use twax
 # and come from ccr_rep2_h100.sbatch, ccr_ext_h100.sbatch, ccr_exact_cpu.sbatch and
 # ccr_exact_gpu.sbatch. PART selects one workload:
 #   ladder  (a) throughput against trajectories, one H100
@@ -10,7 +10,7 @@
 #   window  (c) throughput against tau_mem
 #   runlen, n1e5, cpu1, cpu20, cpu20p: the numbers of the appendix text
 # Data in data_<campaign>_v2/; submit with _submit_v2.sh and _submit_v2_text.sh, from
-# this folder, with keldax importable (pip install or PYTHONPATH).
+# this folder, with twax importable (pip install or PYTHONPATH).
 #SBATCH --account=jamirmar
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
@@ -24,7 +24,7 @@ case $PART in
   *)      REP_DIR=data_n1e5_v2 ;;
 esac
 source ./ccr_rep_common.sh
-python -c "import keldax; print('keldax from', keldax.__file__)"
+python -c "import twax; print('twax from', twax.__file__)"
 case $PART in
   ladder)
     for n in 1000 2000 5000 10000 20000 50000 100000 200000 400000; do

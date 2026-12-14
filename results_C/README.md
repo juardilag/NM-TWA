@@ -77,7 +77,7 @@ All files are in `data/delta_scan/`. Each `.npy` holds one point, named
 |---|---|---|---|---|
 | `crit_T3200/heom_N64_S{0.00,0.50,1.00}_D0.30_W*.npy` (32, 28, 34) | HEOM order parameter over the last fifth of a 3200/U run, and the relative fit error of C(τ) | `ccr_crit4`, `ccr_crit5`, `ccr_crit6`, `ccr_crit7` (Δ_s = U), `ccr_sub` (U/2), `ccr_zero`, `ccr_zero_edge` (0) | `figure_crit.py`, `paper_numbers.py` | Fig. 5, the static-field table |
 | `crit_T3200/twa_N64_S*_D0.30_W*.npy` (128, 128, 108) | NM-TWA order parameter (same window), number of trajectories | same jobs | same | same |
-| `crit_T3200/twad_N64_S1.00_D0.30_W{1.6,2.3,3.8}.npy` | NM-TWA with dTWA sampling of N spins 1/2 | `ccr_crit6` task 12 | `paper_numbers.py` | `app:checks` |
+| `crit_T3200/twad_N64_S1.00_D0.30_W{1.6,2.3,3.45,3.5,3.55,3.8}.npy` | NM-TWA with dTWA sampling of N spins 1/2 | `ccr_crit6` task 12 | `paper_numbers.py` | `app:checks` |
 | `crit_T3200/{heom,twa}_N32_S1.00_D0.30_W*.npy` (39 each) | the same at N = 32 | `ccr_crit3` (tasks 13–25) | `paper_numbers.py` | `app:lmg`, Sec. III C (error halves from N = 32 to 64) |
 | `crit_T6400/{heom,twa}_N64_S1.00_D0.30_W{0.4,1.6,3.0,3.8}.npy` | run of 6400/U | `ccr_crit_conv` tasks 0–3 | `paper_numbers.py` | `app:checks` |
 | `crit_L4/heom_N64_S1.00_D0.30_W3.000.npy` | HEOM at depth 4 | `ccr_crit_conv` task 4 | `paper_numbers.py` | `app:checks` |
@@ -104,7 +104,8 @@ delta_scan.py cpu 64 0.3 W...`; their Redfield and Lindblad output was replaced 
 delta_scan.py twa 64 0.3 3.0` repeats a production point into `crit_T3200/`. An
 existing file is skipped, so move it away first.
 
-The data were produced with an earlier twax version. Since twax 0.9.0 keeps the
+The NM-TWA data were produced with twax 71a7cca (rotation step, 2026-12-14; `ccr_rot_fig5.sbatch`,
+batches of 500). Since twax 0.9.0 keeps the
 memory history in single precision by default, `run.py` now passes `mem_float32=False`
 to `twax.solve`. This restores the double precision the paper states. At N = 8 the
 two settings differ by about 1e-7 relative.
@@ -147,8 +148,8 @@ two are in the static-field table of the root README.
 - **Statistical errors.** The standard error of the NM-TWA order parameter was not
   saved: `delta_scan.twa` stores only the value and the number of trajectories (4000).
   All frequencies use the same seed. The only shipped evidence for the caption
-  statement that the statistical errors are below the line width is the three dTWA
-  runs (a different initial sampling), which differ by at most 0.0014.
+  statement that the statistical errors are below the line width is the dTWA
+  runs with a different initial sampling (six frequencies), which differ by at most 0.007.
 
 ## 2026-12-04: Lindblad arm rerun (parity bug)
 `exact.floquet_lindblad` now builds one steady state per parity sector of exp(-i pi S^x) and weights them by the initial state (equal weights for the start along fixed_point(J, 0.5)). Before, it took a single eigenvector of the two-dimensional null space, an arbitrary mixture that changed between machines. All 207 points of `data/delta_scan/lindblad_N64_S*` were recomputed (`DS=<S> python delta_scan.py lindblad 64 0.3 W...`).

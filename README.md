@@ -58,15 +58,16 @@ paper:
 ```bash
 conda env create -f environment.yml
 conda activate nm-twa
-pip install "twax @ git+https://github.com/juardilag/twax.git@28168b6"
+pip install "twax @ git+https://github.com/juardilag/twax.git@71a7cca"
 ```
 
 App. D 1 of the paper states the noise synthesis, the integrator and the memory sum,
 and the twax repository documents their implementation. The integrator is of second order
-for the deterministic part of the equations. Most data were produced with
-earlier versions of the library, some of them while it was called `keldax`, and some
-cluster scripts (`ccr_*.sbatch`) keep that name. The current version gives the same results
-within the statistical errors (each folder README says how this was checked). The
+for the deterministic part of the equations: a spin rotates about its field (the rotation step,
+default since twax 71a7cca). The NM-TWA data of every figure were produced with this version.
+Some further checks that no figure shows (`results_B` at N = 128, `app_cavity/batch_check.py`) were made with
+earlier versions of the library and the Heun step, some of them while it was called `keldax`,
+and some cluster scripts (`ccr_*.sbatch`) keep that name. The
 scripts pass `mem_float32=False`, so the memory history is kept in double precision as
 in the paper, whereas twax stores it in single precision by default.
 
@@ -134,7 +135,7 @@ these settings and of the truncation.
   (`app_cavity/batch_check.py --report`). Halving the time step changes the curves of
   Fig. 2 by at most 0.01 (`results_A/dt_check.py --report`).
   Without the correction, the runs of Fig. 6(a) with the cavity integrated out and with the
-  cavity propagated differ by at most 0.012, 0.007 and 0.007 at g = 0.6, 1.2 and 1.8 ω₀
+  cavity propagated differ by at most 0.012, 0.009 and 0.007 at g = 0.6, 1.2 and 1.8 ω₀
   (largest of 301 times), at most three combined standard errors, as expected for the
   largest of 300 points (`app_cavity/paper_numbers.py`).
 - **Fig. 3.** The reference is the N → ∞ solution of Sec. III B 1, with J_γ(ω) cut at the
@@ -147,13 +148,13 @@ these settings and of the truncation.
   across eight independent runs. For the superradiant cells at N = 512, g = 1.2 ω₀
   (job 27110552, `results_B/ccr_fdr7.sbatch`, data `results_B/data/f7_*`), halving dt to
   0.005/ω₀ and lengthening τ_mem to 150/ω₀ keep the ratio at both polariton peaks within
-  1.5 standard errors (a_x at ω₋: 0.854 ± 0.008, 0.840 ± 0.008, 0.847 ± 0.007;
+  1.5 standard errors (a_x at ω₋: 0.848 ± 0.007, 0.840 ± 0.007, 0.849 ± 0.006;
   σˣ at ω₋: 0.846 ± 0.005, 0.849 ± 0.002, 0.853 ± 0.003; σˣ at ω₊: 0.9953, 0.9933,
   0.9949 ± 0.002; 8 runs each) and leave the tilt of the a_x ratio across ω₋
   unchanged, so that tilt is not numerical. These checks of σˣ use a correlation window
   of 80/ω₀. Fig. 4 draws the superradiant σˣ from runs with a window of 400/ω₀ (`f8_*`),
-  which resolves the width of its upper peak and gives 0.851 ± 0.006 at ω₋ and
-  1.004 ± 0.005 at ω₊.
+  which resolves the width of its upper peak and gives 0.854 ± 0.003 at ω₋ and
+  1.005 ± 0.004 at ω₊.
 - **Fig. 5 and lower static fields.** The reference is the HEOM solution, which is exact for the fitted
   bath correlation function once the hierarchy is converged. We fit the correlation
   function of Sec. III C at lags up to 12/U by four exponentials, with a largest error of
@@ -172,8 +173,8 @@ these settings and of the truncation.
   | Δ_s | Redfield | Lindblad | NM-TWA | HEOM frequencies |
   |---|---|---|---|---|
   | 0 | < 0.1 (0.2) | 0.3 (10) | < 0.1 (11) | 32 |
-  | U/2 | < 0.1 (0.3) | 3.5 (13) | 0.2 (4) | 28 |
-  | U | 0.4 (5.8) | 8 (50) | 1.6 (8) | 34 |
+  | U/2 | < 0.1 (0.3) | 3.5 (13) | 0.1 (4) | 28 |
+  | U | 0.4 (5.8) | 8 (50) | 1.8 (8) | 34 |
 
   The differences are taken at the drive frequencies between 0.05U and 8U at which HEOM was
   computed. At Δ_s = 0 the master equations were computed at 30 of them (0.95U and 1.05U are
@@ -189,13 +190,13 @@ these settings and of the truncation.
   | Check | Result | Data (`results_C/data/delta_scan/`) | Job / script |
   |---|---|---|---|
   | Run length 3200/U → 6400/U, HEOM | Ω = 0.4, 1.6, 3, 3.8 U: +0.01%, −0.01%, +1.4%, +0.2% | `crit_T6400/heom_*` | `ccr_crit_conv.sbatch` tasks 0–3 |
-  | Run length 3200/U → 6400/U, \|NM-TWA − HEOM\| | same Ω: 0.016→0.016, 0.033→0.033, 0.015→0.008, 0.026→0.025 | `crit_T6400/twa_*` | same |
+  | Run length 3200/U → 6400/U, \|NM-TWA − HEOM\| | same Ω: 0.015→0.016, 0.034→0.033, 0.015→0.009, 0.024→0.030 | `crit_T6400/twa_*` | same |
   | HEOM depth 3 → 4 at Ω = 3U | 0.6865 → 0.6853 (change 1.3×10⁻³; \|NM-TWA − HEOM\| = 0.015) | `crit_L4/heom_N64_S1.00_D0.30_W3.000.npy` | `ccr_crit_conv.sbatch` task 4 |
   | Fit of C(τ) by four exponentials | largest error 4.5×10⁻³ of its maximum, lags ≤ 12/U | stored in each HEOM file | `delta_scan.py` |
-  | Spin sampling: N spins 1/2 (dTWA) vs Gaussian collective | Ω = 1.6, 2.3, 3.8 U: +0.0008, −0.0006, +0.0014 | `crit_T3200/twad_*` | `ccr_crit6.sbatch` task 12 |
-  | Statistical error of NM-TWA (4000 trajectories, one seed for all Ω) | the dTWA runs above are independent runs of 4000 trajectories, and their differences (≤ 0.0014, rms 0.0010) put the standard error at about 0.001, below the width of the NM-TWA line of Fig. 5 (about 0.009 on its axis). With one seed the statistical errors are correlated along Ω | the same | the same |
+  | Spin sampling: N spins 1/2 (dTWA) vs Gaussian collective | Ω = 1.6, 2.3, 3.8 U: +0.0013, +0.0004, −0.0004 | `crit_T3200/twad_*` | `ccr_crit6.sbatch` task 12 |
+  | Statistical error of NM-TWA (4000 trajectories, one seed for all Ω) | the dTWA runs are independent of the production runs. They differ by at most 0.0013 at Ω = 1.6, 2.3, 3.8 U and by 0.003, 0.006, 0.005 at Ω = 3.45, 3.5, 3.55 U, where the curve is steepest, so the standard error stays below the width of the NM-TWA line of Fig. 5 (about 0.009 on its axis). With one seed the statistical errors are correlated along Ω | the same, and `twad_*_W3.{450,500,550}` | `delta_scan.py` |
   | Redfield equation in its periodic state → over the same run as HEOM (last fifth of 3200/U) | largest difference from HEOM 5.8% → 5.5%, median 0.4% both; unchanged at Δ_s = 0 and U/2 | `redfield_N64_*` (entries 1 and 4) | `redfield.py` |
-  | System size N = 32 → 64, \|NM-TWA − HEOM\|/HEOM | median 3.7% → 2.1%, largest 15% → 7.8% (26 common Ω) | `crit_T3200/{heom,twa}_N32_*` | `ccr_crit3.sbatch` tasks 13–25 |
+  | System size N = 32 → 64, \|NM-TWA − HEOM\|/HEOM | median 3.6% → 2.2%, largest 15% → 8.2% (26 common Ω) | `crit_T3200/{heom,twa}_N32_*` | `ccr_crit3.sbatch` tasks 13–25 |
   | Floquet master equations: harmonics and RK4 steps per period | K_max 400 → 600 and 4096 → 16384 steps move Redfield at Ω = 0.01U by < 10⁻⁴ | — | `axis_x._floquet_res` |
   | Floquet Redfield (`redfield.py`) vs an independent time-domain Redfield | N = 16, run 400/U, Ω = 0.6–8U: within 0.04% | `redfield_check/check2_N16.log` | `redfield_check/tcl2.py`, `check2.py` |
 

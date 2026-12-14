@@ -1,7 +1,7 @@
 #!/bin/bash
 # Appendix text (ccr_v2.sbatch): run length and 1e5-trajectory runs on the H100, A100
 # and L40S, CPU runs on the Xeon Gold 6230 nodes.
-# Run on the cluster from app_performance, with keldax importable.
+# Run on the cluster from app_performance, with twax importable.
 cd "$(dirname "$0")"
 GC="--partition=general-compute --qos=general-compute"
 SC="--partition=scavenger --qos=scavenger --requeue"

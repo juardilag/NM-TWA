@@ -76,12 +76,18 @@ for ni, mi, si, bi in zip(n, m, s, batched):
 print("\n== (b) NM-TWA at 1e5 trajectories (data_n1e5_v2/)")
 for name, exts in (("collective_gpu", ()), ("persite_gpu", f7.N1E5_EXT["persite_gpu"])):
     N, a = f7.n1e5_arrays("h100s", name)
+    if name.startswith("persite"):
+        ok = f7.not_slowed(a)
+        print(f"  {name}: {int((~ok).sum())} of {len(a)} runs dropped (slower by x"
+              f"{np.round(a[~ok, -1] / np.median(a[:, -1]), 2).tolist()})")
+        a = a[ok]
     N, mean = list(N), list(a.mean(0))
     for kind, suf in exts:
         Ne, te = f7.n1e5_arrays(kind, name + suf)
-        ok = np.abs(te[:, 0] / mean[-1] - 1) < f7.OVERLAP_TOL
-        print(f"  {name}{suf}: {int((~ok).sum())} of {len(te)} runs dropped (overlap off by "
-              f"{np.round(te[~ok, 0] / mean[-1] - 1, 2).tolist()})")
+        ok = f7.not_slowed(te)
+        print(f"  {name}{suf}: {int((~ok).sum())} of {len(te)} runs dropped (slower by x"
+              f"{np.round(te[~ok, -1] / np.median(te[:, -1]), 2).tolist()}); overlap N={int(Ne[0])} "
+              f"x{te[ok, 0].mean() / mean[-1]:.3f}")
         new = Ne > max(N)
         N += Ne[new].tolist()
         mean += te[ok].mean(0)[new].tolist()

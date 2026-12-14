@@ -18,7 +18,7 @@ from prxstyle import ONE_COLUMN, FONT, ORDER, GREY, PANEL_LETTER  # noqa: E402
 
 DATA = os.path.join(HERE, "data")
 OUT = os.path.join(HERE, "figures", "figure_6.pdf")
-SCAN = "star_scan_converged_k1.0_w0.4.json"   # panel (b): dt 0.01 up to 2.8, dt 0.0025 from 3.2 (12-11)
+SCAN = "star_scan_converged_k1.0_w0.4.json"   # panel (b): general + fine scan, dt 0.01
 G_MAX = 2.8   # panel (b) ends at 3.1 g_c, where all points have the settings of Fig. 2(b) (author, 12-11)
 GS = (0.6, 1.2, 1.8)   # the couplings of Fig. 2(b)
 G_COLOUR = dict(zip(GS, ORDER))   # same colours as Fig. 2(b)

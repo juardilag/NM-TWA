@@ -86,7 +86,8 @@ FN = `paper_numbers.py`, F4 = `figure_4.py`.
 `paper_numbers.py` prints |⟨a_x⟩| or |⟨σ^x⟩| of these runs at several times, so the
 drift at each dt can be compared with the text.
 
-Library versions. The Fig. 4 cells, the temperature scan, `t030_*` and the `relax*` runs
+Library versions. The Fig. 4 cells (`f6_*`, `f8_*`) and their checks `f7_*` were made with twax 71a7cca
+(rotation step, `ccr_rot_fig4.sbatch`). Every other file is a Heun run. The temperature scan, `t030_*` and the `relax*` runs
 were made with earlier versions of twax. The checks `c030_*`, `d_*`, `d2_*`, `f3_*`,
 `leak_cl` and `t030_ucsxs_tp4800_dt0005` were made later, while the library was called
 keldax. The later rerun `c030_base` gives 1.005 ± 0.006 for the cell whose production run
