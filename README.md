@@ -33,7 +33,7 @@ in parentheses.
 | [`method/`](method/) | Fig. 1 (`fig:protocol`), Sec. II |
 | [`results_A/`](results_A/) | Fig. 2 (`fig:rabi`), Sec. III A (`sec:dicke_cavity`); Fig. 3 (`fig:exponents`), Sec. III B 1; their entries in [Convergence](#convergence) |
 | [`results_B/`](results_B/) | Fig. 4 (`fig:fdr`), Sec. III B 2 (`sec:thermalization`); its entry in [Convergence](#convergence) |
-| [`results_C/`](results_C/) | Fig. 5 (`fig:methods`), Sec. III C; App. C (`app:lmg`) and Table I (`tab:lmg`); its entry in [Convergence](#convergence) |
+| [`results_C/`](results_C/) | Fig. 5 (`fig:methods`), Sec. III C; App. C (`app:lmg`) and the comparison at two lower static fields; its entry in [Convergence](#convergence) |
 | [`app_spin/`](app_spin/) | test of the star-product correction for a lowering operator, not used in the paper |
 | [`app_cavity/`](app_cavity/) | Fig. 6 (`fig:persp`), App. B (`app:cavity`); the batch-size check in [Convergence](#convergence) |
 | [`app_performance/`](app_performance/) | Fig. 7 (`fig:cost`), App. D 2 (`app:cost`) |
@@ -62,7 +62,8 @@ pip install "twax @ git+https://github.com/juardilag/twax.git@28168b6"
 ```
 
 App. D 1 of the paper states the noise synthesis, the integrator and the memory sum,
-and the twax repository documents their implementation. Most data were produced with
+and the twax repository documents their implementation. The integrator is of second order
+for the deterministic part of the equations. Most data were produced with
 earlier versions of the library, some of them while it was called `keldax`, and some
 cluster scripts (`ccr_*.sbatch`) keep that name. The current version gives the same results
 within the statistical errors (each folder README says how this was checked). The
@@ -119,8 +120,8 @@ The columns give the number of trajectories, the time step dt, the memory cutoff
 the frequency ceiling ω_max and the number of nodes of the midpoint quadrature of the
 frequency integrals. Fig. 6(a) uses the settings of Fig. 2(b); Fig. 6(b) uses 6×10⁴
 trajectories with the same dt, up to g = 2.8 ω₀ (the converged range at this dt; see
-`app_cavity/README.md`). Table I uses the settings of Fig. 5. Exceptions are stated below, and the settings of
-Fig. 7 in App. D 2 of the paper.
+`app_cavity/README.md`). The runs at the lower static fields use the settings of Fig. 5. Exceptions are stated below, and the settings of
+Fig. 7 in [`app_performance/README.md`](app_performance/README.md).
 
 Where an exact solution exists, its difference from NM-TWA bounds the combined error of
 these settings and of the truncation.
@@ -153,7 +154,7 @@ these settings and of the truncation.
   of 80/ω₀. Fig. 4 draws the superradiant σˣ from runs with a window of 400/ω₀ (`f8_*`),
   which resolves the width of its upper peak and gives 0.851 ± 0.006 at ω₋ and
   1.004 ± 0.005 at ω₊.
-- **Fig. 5 and Table I.** The reference is the HEOM solution, which is exact for the fitted
+- **Fig. 5 and lower static fields.** The reference is the HEOM solution, which is exact for the fitted
   bath correlation function once the hierarchy is converged. We fit the correlation
   function of Sec. III C at lags up to 12/U by four exponentials, with a largest error of
   5×10⁻³ relative to its maximum, and truncate the hierarchy of auxiliary density
@@ -163,11 +164,25 @@ these settings and of the truncation.
   than 1.5%. The change is largest at the maximum near 3U, where the longer run halves
   the difference between NM-TWA and HEOM.
 
-  Table I takes the differences at the drive frequencies at which HEOM was computed: 32, 28
-  and 34 for Δ_s = 0, U/2 and U. At Δ_s = 0 the master equations were computed at 30 of
-  them (0.95U and 1.05U are missing).
+  The paper shows the critical static field Δ_s = U. We also computed Δ_s = 0 and U/2. The
+  table gives the median and, in parentheses, the largest relative difference of the order
+  parameter from the HEOM solution, in percent, at N = 64 and Δ_d = 0.3U, with the bath of
+  Fig. 5.
 
-  The checks behind Fig. 5 and Table I, at N = 64 and Δ_s = U unless stated.
+  | Δ_s | Redfield | Lindblad | NM-TWA | HEOM frequencies |
+  |---|---|---|---|---|
+  | 0 | < 0.1 (0.2) | 0.3 (10) | < 0.1 (11) | 32 |
+  | U/2 | < 0.1 (0.3) | 3.5 (13) | 0.2 (4) | 28 |
+  | U | 0.4 (5.8) | 8 (50) | 1.6 (8) | 34 |
+
+  The differences are taken at the drive frequencies between 0.05U and 8U at which HEOM was
+  computed. At Δ_s = 0 the master equations were computed at 30 of them (0.95U and 1.05U are
+  missing). Below the critical field the Redfield equation agrees with HEOM to a fraction of
+  a percent. The largest difference of NM-TWA, at Δ_s = 0, lies near Ω = U, where the order
+  parameter falls steeply, and exceeds its largest one at the critical field. The median
+  difference of the Lindblad equation grows as Δ_s approaches U.
+
+  The checks behind Fig. 5 and this table, at N = 64 and Δ_s = U unless stated.
   `python results_C/paper_numbers.py` prints these numbers from the shipped data
   (block `app:checks`, and `app:lmg` for the N = 32 row).
 

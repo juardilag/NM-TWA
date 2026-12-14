@@ -1,6 +1,6 @@
 # app_performance: Fig. 7 and the Performance appendix
 
-This folder reproduces Fig. 7 (`fig:cost`) and every number of the Performance
+This folder reproduces Fig. 7 (`fig:cost`) and the numbers behind the Performance
 subsection of the appendix "Numerical implementation" (`app:cost`). The benchmark is
 NM-TWA for the Dicke model of Sec. III A with the cavity integrated out
 (ω₀ = ω_z = κ = 1, g = 1, N = 64 unless varied, t_max = 20, dt = 0.01,
@@ -13,7 +13,7 @@ From this folder, in the environment of the [root README](../README.md#environme
 
 ```bash
 PYTHONPATH=.:.. python figure_7.py       # figures/figure_7.pdf, Fig. 7 of the paper (a few s)
-PYTHONPATH=.:.. python paper_numbers.py  # every number of the Performance appendix
+PYTHONPATH=.:.. python paper_numbers.py  # the numbers behind the Performance appendix
 ```
 
 ## How the timings are taken
@@ -41,13 +41,35 @@ PYTHONPATH=.:.. python paper_numbers.py  # every number of the Performance appen
 - The run-length series uses batches of 2.5 × 10⁴ trajectories, so its times are
   slightly longer than those of one batch of 10⁵.
 
+## Results behind the Performance appendix
+
+The appendix gives the scalings; the numbers are here, as printed by `paper_numbers.py`.
+
+- **Throughput, Fig. 7(a).** One H100 advances a collective spin by about 10⁹ trajectory
+  steps per second once it is fully used. The rate rises up to about 2 × 10⁵ trajectories
+  and then stays constant.
+- **Memory, Fig. 7(c).** Keeping the whole history (τ_mem = 20/κ) instead of the shortest
+  cutoff lowers the rate by 2.2 on the H100 and the A100 and by 3.1 on the L40S. The memory
+  sum is evaluated in blocks of consecutive steps, whose older history is one matrix
+  product; this form was chosen after profiling with NVIDIA Nsight Systems.
+- **Exact Lindblad solution, Fig. 7(b).** At N = 64 it takes thousands of times longer than
+  NM-TWA on the 8 CPU threads (1404 s against 0.23 s) and about eighty times longer on the
+  H100 (18 s). The dimension of the permutation-symmetric sector is (N + 1) n_c.
+- **CPU.** On one core of an Intel Xeon Gold 6230 the same NM-TWA code is about 500 times
+  slower than on one H100, and as twenty independent single-core processes on one socket
+  about thirty times slower.
+- **Floquet Redfield equation of Sec. III C.** The one-period map has (N + 1)⁴ entries.
+  Building it from (N + 1)² basis matrices over the M time steps of a period costs a time
+  proportional to M (N + 1)⁵, and its diagonalization one proportional to (N + 1)⁶, which
+  dominates once N + 1 exceeds M.
+
 ## Files
 
 | File | Role |
 |---|---|
 | `figure_7.py` | draws Fig. 7 |
 | `window.py` | reads the memory-cutoff runs of Fig. 7(c) |
-| `paper_numbers.py` | prints the numbers of the appendix |
+| `paper_numbers.py` | prints the numbers behind the appendix |
 | `rep_stats.py` | mean and standard deviation over the jobs of a campaign |
 | `bench.py` | benchmark driver: `--arm device`, `window`, `twa` (size sweeps), `exact`, `scaling`. Settings through `BENCH_*` and `SCALE_*` environment variables |
 | `run.py`, `rabi.py` | the benchmarked NM-TWA run (twax) |

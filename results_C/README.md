@@ -6,7 +6,7 @@ reproduces:
 - Fig. 5 (`fig:methods`): the order parameter √⟨(σ̂^z)²⟩ against the drive frequency Ω
   at the critical static field Δ_s = U, from NM-TWA, HEOM (the exact reference), the
   Redfield equation and the secular Floquet–Lindblad equation;
-- Table I (`tab:lmg`): Δ_s = 0, U/2 and U. The figure at Δ_s = U/2 (`figure_crit_app`,
+- The static-field table of the root README (Convergence; Table I, `tab:lmg`, in earlier drafts of the paper): Δ_s = 0, U/2 and U. The figure at Δ_s = U/2 (`figure_crit_app`,
   formerly `fig:lmgsub`) is still drawn but is no longer in the paper;
 - the numbers of Sec. III C and App. C (`app:lmg`), and the Fig. 5 entry of
   [Convergence](../README.md#convergence), formerly the appendix `app:checks`.
@@ -21,14 +21,14 @@ T = 0.4U. The code writes U as `J` (J = 1), and the drive amplitude Δ_d as `D`,
 From this folder, in the environment of the [root README](../README.md#environment):
 
 ```bash
-PYTHONPATH=.:.. python figure_crit.py    # figures/figure_crit.{pdf,png}, figure_crit_app.{pdf,png}; prints tab:lmg errors (1 s)
+PYTHONPATH=.:.. python figure_crit.py    # figures/figure_crit.{pdf,png}, figure_crit_app.{pdf,png}; prints the errors of the static-field table (1 s)
 PYTHONPATH=.:.. python paper_numbers.py  # all numbers below, labelled by paper item (a few s)
 PYTHONPATH=.:.. python crit_levels.py    # level spacings and thermal plateau quoted in app:lmg (1 s)
 ```
 
 `paper_numbers.py` prints:
 
-- the three rows of `tab:lmg`: growing-mode counts (none), the number of HEOM
+- the three rows of the static-field table: growing-mode counts (none), the number of HEOM
   frequencies, and the median (largest) relative differences;
 - the Redfield checks: largest rate of a mode, and the drive frequencies where the
   periodic state is not positive;
@@ -47,7 +47,7 @@ PYTHONPATH=.:.. python crit_levels.py    # level spacings and thermal plateau qu
 
 | File | Role |
 |---|---|
-| `figure_crit.py` | draws Fig. 5 and the same figure at Δ_s = U/2. `stats(ds)` computes the `tab:lmg` quantities |
+| `figure_crit.py` | draws Fig. 5 and the same figure at Δ_s = U/2. `stats(ds)` computes the the static-field table quantities |
 | `paper_numbers.py` | prints the numbers of the paper items listed above. It reuses `figure_crit.py` |
 | `delta_scan.py` | **production script**: NM-TWA (`twa`, `twad`), HEOM (`heom`), and the Lindblad equation (`lindblad`). Its `cpu` arm is the earlier time integration of the Redfield equation, replaced by `redfield.py` |
 | `redfield.py` | **production script** of the Redfield equation: periodic state and one-period multipliers, one parity sector at a time |
@@ -75,15 +75,15 @@ All files are in `data/delta_scan/`. Each `.npy` holds one point, named
 
 | Files | Content | Made by | Read by | Paper |
 |---|---|---|---|---|
-| `crit_T3200/heom_N64_S{0.00,0.50,1.00}_D0.30_W*.npy` (32, 28, 34) | HEOM order parameter over the last fifth of a 3200/U run, and the relative fit error of C(τ) | `ccr_crit4`, `ccr_crit5`, `ccr_crit6`, `ccr_crit7` (Δ_s = U), `ccr_sub` (U/2), `ccr_zero`, `ccr_zero_edge` (0) | `figure_crit.py`, `paper_numbers.py` | Fig. 5, `tab:lmg` |
+| `crit_T3200/heom_N64_S{0.00,0.50,1.00}_D0.30_W*.npy` (32, 28, 34) | HEOM order parameter over the last fifth of a 3200/U run, and the relative fit error of C(τ) | `ccr_crit4`, `ccr_crit5`, `ccr_crit6`, `ccr_crit7` (Δ_s = U), `ccr_sub` (U/2), `ccr_zero`, `ccr_zero_edge` (0) | `figure_crit.py`, `paper_numbers.py` | Fig. 5, the static-field table |
 | `crit_T3200/twa_N64_S*_D0.30_W*.npy` (128, 128, 108) | NM-TWA order parameter (same window), number of trajectories | same jobs | same | same |
 | `crit_T3200/twad_N64_S1.00_D0.30_W{1.6,2.3,3.8}.npy` | NM-TWA with dTWA sampling of N spins 1/2 | `ccr_crit6` task 12 | `paper_numbers.py` | `app:checks` |
 | `crit_T3200/{heom,twa}_N32_S1.00_D0.30_W*.npy` (39 each) | the same at N = 32 | `ccr_crit3` (tasks 13–25) | `paper_numbers.py` | `app:lmg`, Sec. III C (error halves from N = 32 to 64) |
 | `crit_T6400/{heom,twa}_N64_S1.00_D0.30_W{0.4,1.6,3.0,3.8}.npy` | run of 6400/U | `ccr_crit_conv` tasks 0–3 | `paper_numbers.py` | `app:checks` |
 | `crit_L4/heom_N64_S1.00_D0.30_W3.000.npy` | HEOM at depth 4 | `ccr_crit_conv` task 4 | `paper_numbers.py` | `app:checks` |
-| `redfield_N64_S*_D0.30_W*.npy` (69 each) | Redfield: order parameter of the periodic state, its smallest eigenvalue, NaN (unused), order parameter over the last fifth of a 3200/U run | `DS=<Δ_s> python redfield.py 64 Ω...` | `figure_crit.py`, `paper_numbers.py` | Fig. 5, `tab:lmg` |
+| `redfield_N64_S*_D0.30_W*.npy` (69 each) | Redfield: order parameter of the periodic state, its smallest eigenvalue, NaN (unused), order parameter over the last fifth of a 3200/U run | `DS=<Δ_s> python redfield.py 64 Ω...` | `figure_crit.py`, `paper_numbers.py` | Fig. 5, the static-field table |
 | `margin_N64_S*_D0.30_W*.npy` (69 each) | largest modulus of the one-period Redfield multipliers, other than the two stationary ones, and its rate ln\|μ\|/T_d | same | same | app:lmg (no growing mode) |
-| `lindblad_N64_S*_D0.30_W*.npy` (69 each) | secular Floquet–Lindblad order parameter | `DS=<Δ_s> python delta_scan.py lindblad 64 0.3 Ω...` | same | Fig. 5, `tab:lmg` |
+| `lindblad_N64_S*_D0.30_W*.npy` (69 each) | secular Floquet–Lindblad order parameter | `DS=<Δ_s> python delta_scan.py lindblad 64 0.3 Ω...` | same | Fig. 5, the static-field table |
 | `{redfield,margin}_N32_S1.00_D0.30_W*.npy` (39 each) | the same at N = 32 | `DS=1.0 python redfield.py 32 Ω...` | `paper_numbers.py` (`margin`) | `app:lmg` (no growing mode at N = 32 either) |
 
 The Redfield, multiplier and Lindblad grids are 0.05, 0.1 to 6 in steps of 0.1, and 6.25
@@ -119,8 +119,8 @@ and the size were explored, mostly at N = 32:
 - N = 16 at a few frequencies.
 
 These runs are not shipped. The production settings are Δ_s = 0, U/2 and U, with
-Δ_d = 0.3U and N = 64. The paper shows all three static fields of this production
-scan: Δ_s = U in Fig. 5, and all three in `tab:lmg`.
+Δ_d = 0.3U and N = 64. The paper shows Δ_s = U (Fig. 5); the other
+two are in the static-field table of the root README.
 
 ## What the figures and the table do with the data
 
@@ -129,12 +129,19 @@ scan: Δ_s = U in Fig. 5, and all three in `tab:lmg`.
   frequencies and three static fields. `figure_crit.py` would shade a frequency with a
   rate above 1e-3 U; with these data nothing is shaded.
 - **Positivity.** At Δ_s = U and fast drives (3.6U, 3.7U and from 4.2U) the periodic
-  state of the Redfield equation has small negative eigenvalues, below −1e-3. These
-  points are drawn and counted in `tab:lmg`; the caption of Fig. 5 says so.
+  state of the Redfield equation has small negative eigenvalues, below −1e-3 (down to
+  −0.023). These
+  points are drawn and counted in the static-field table; the caption of Fig. 5 says so.
   `paper_numbers.py` lists them.
+- **Two periodic states.** The Hamiltonian and the coupling operator conserve the parity
+  exp(−iπS^x), so each master equation has one periodic state per parity sector. All
+  methods start from the spin coherent state along m = (1/2, 0, √3/2), which weights the two
+  sectors equally up to corrections exponentially small in N, and the order parameter is
+  that of the equal mixture. Coherences between the sectors do not contribute to it, because
+  it conserves the parity.
 - **Marker thinning.** For legibility, the HEOM markers are drawn every 0.4U up to 6U,
   every 1U above, plus 0.1, 1.5, 3.4, 4.5 and 5.5U. The Redfield markers are drawn
-  between them. All computed points enter the printed errors and `tab:lmg`.
+  between them. All computed points enter the printed errors and the static-field table.
 - **Errors.** The errors are taken at the HEOM frequencies. At Δ_s = 0 the Lindblad
   and Redfield grids miss two of them, 0.95 and 1.05U.
 - **Statistical errors.** The standard error of the NM-TWA order parameter was not
