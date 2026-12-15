@@ -329,7 +329,7 @@ LONG = dict(post_window=500.0, eta=3e-3)
 # aging curves keep the short window and stop at w ~ 0.24, and that floor is
 # physics rather than a limitation of the estimator.
 
-# Waiting times, MEASURED rather than chosen. `relaxation.py` runs the trace out
+# Waiting times, MEASURED rather than chosen. A longer run without the pulse gave the trace
 # to t = 6000 and reports how far <A> still is from its asymptote; the
 # "equilibrium" entry below is the first time that gap is inside the Monte-Carlo
 # noise. Reading it off the eye instead is how a curve gets labelled equilibrium
@@ -397,7 +397,7 @@ TIMES = {
     # trajectories instead -- sem 0.018 at 40k, 0.010 at 120k -- which does not change
     # which state is measured, as moving t_p would.
     ("cavity", "normal"): (3.0, 150.0),
-    # The equilibrium point sits at 3000, not the 1500 where `relaxation.py`
+    # The equilibrium point sits at 3000, not the 1500 where that run
     # first put it. 1500 is already within 0.9% of the asymptote, so the ratio
     # does not move -- but a sub-Ohmic bath approaches algebraically, and at 1500
     # the inset trace still has visible slope on a log axis. 3000 buys nothing

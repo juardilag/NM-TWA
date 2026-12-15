@@ -65,9 +65,8 @@ App. D 1 of the paper states the noise synthesis, the integrator and the memory 
 and the twax repository documents their implementation. The integrator is of second order
 for the deterministic part of the equations: a spin rotates about its field (the rotation step,
 default since twax 71a7cca). The NM-TWA data of every figure were produced with this version.
-Some further checks that no figure shows (`results_B` at N = 128, `app_cavity/batch_check.py`) were made with
-earlier versions of the library and the Heun step, some of them while it was called `keldax`,
-and some cluster scripts (`ccr_*.sbatch`) keep that name. The
+The batch-size check (`app_cavity/batch_check.py`), which no figure shows, was made with an earlier
+version and the Heun step. Some cluster scripts (`ccr_*.sbatch`) keep the former name of the library, `keldax`. The
 scripts pass `mem_float32=False`, so the memory history is kept in double precision as
 in the paper, whereas twax stores it in single precision by default.
 

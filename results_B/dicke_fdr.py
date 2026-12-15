@@ -176,7 +176,7 @@ class Case:
     # is the check: the classical points must lie ON the quantum ones at small w/2T
     # and peel away at large w/2T. A control that differed everywhere would be broken.
     classical: bool = False
-    noiseless: bool = False      # diagnostic: same kernel, no bath noise (relaxation.py)
+    noiseless: bool = False      # diagnostic: same kernel, no bath noise
     # AD HOC, NOT PHYSICAL (2026-11-06, ccr_leak.sbatch). (w_lo, w_hi, c): multiply
     # the noise spectrum by c inside |w| in [w_lo, w_hi] (smooth edges, width 0.03),
     # kernel untouched -- an adQTB-style test of whether rescaling the noise alone
