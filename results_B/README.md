@@ -12,6 +12,7 @@ From this folder, in the environment of the [root README](../README.md#environme
 ```bash
 PYTHONPATH=.:.. python figure_4.py        # figures/figure_4D.pdf, the file main.tex includes (10 s)
 PYTHONPATH=.:.. python paper_numbers.py   # numbers of Sec. III B 2 and of the checks (30 s)
+PYTHONPATH=.:.. python support.py         # linearized a_x runs against tanh(ω/2T)
 ```
 
 Each line of `paper_numbers.py` starts with the label of the part of `main.tex` or of the root
@@ -23,6 +24,7 @@ README it supports.
 |---|---|
 | `figure_4.py` | draws Fig. 4 |
 | `paper_numbers.py` | prints the numbers of the section and of the checks |
+| `support.py` | compares the superradiant ratios with tanh(ω/2T) in the linearized and the full runs |
 | `fdr_spectra.py` | spectra, the ratio χ''/S with its standard error across seeds |
 | `dicke_fdr.py` | model, baths, pulse, and the transform of C(τ) and χ(τ) |
 | `run.py` | production runs (`python run.py --help`) |
@@ -50,7 +52,7 @@ dt = 0.01/ω₀ and τ_mem = 60/ω₀ unless noted.
 
 ## Data
 
-All in `data/`, made by `ccr_rot_fig4.sbatch` with twax 71a7cca (rotation step), which repeats the cells,
+All in `data/` except the last row, which is in `data_support/`. Those in `data/` were made by `ccr_rot_fig4.sbatch` with twax 71a7cca (rotation step), which repeats the cells,
 seeds and settings of the earlier jobs given below. FN = `paper_numbers.py`, F4 = `figure_4.py`.
 
 | Files | Content | First made by | Read by | Used for |
@@ -58,6 +60,7 @@ seeds and settings of the earlier jobs given below. FN = `paper_numbers.py`, F4 
 | `f6_{ax,sx}_n_N512_*`, `f6_{ax,sx}_s_g1.2_N512_*` | a_x and σ^x, N = 512, normal (g = 0.4, t_w = 1200) and superradiant (g = 1.2, mean-field start, t_w = 4800) | `ccr_fdr6.sbatch` | F4, FN | Fig. 4 (`f6_sx_s_*`: checks only) |
 | `f7_{ax,sx}_{dt0005,mem150}_*` | the superradiant cells `f6_*_s_*` with dt = 0.005/ω₀ or τ_mem = 150/ω₀ | `ccr_fdr7.sbatch` | FN | Convergence in the root README |
 | `f8_sx_tau400_*` | as `f6_sx_s_g1.2_N512_*`, with τ_max = 400/ω₀ | `ccr_fdr8.sbatch` | F4, FN | Fig. 4 |
+| `data_support/f10_ax_lin_*` | a_x, superradiant cell of Fig. 4 (g = 1.2, N = 512), equations linearized about the mean-field state with the static bath force included | `ccr_support_mf.sbatch` | `support.py` | Sec. III B 2: with the linearized equations the a_x ratio follows tanh(ω/2T), which supports attributing the deviations in Fig. 4(b) mainly to the truncation |
 
 All runs keep the memory history in double precision (`mem_float32=False`). Earlier exploratory runs at
 N = 128 (bath on the cavity, temperature scan, waiting times, linearized equations), made with the Heun

@@ -127,6 +127,8 @@ Where an exact solution exists, its difference from NM-TWA bounds the combined e
 these settings and of the truncation.
 
 - **Figs. 2 and 6.** The exact solution is that of the master equation of Sec. III A. The
+  memory kernel of the cavity is known in closed form, so ω_max = 200 κ (= 200 ω₀ here)
+  cuts only the spectrum of its noise. The
   moment shift of the star-product correction couples the trajectories of a batch, which
   makes the standard errors of these figures, computed as if the trajectories were
   independent, up to a fifth too small, but runs with batches of 4000 to 16000
