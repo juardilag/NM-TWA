@@ -199,6 +199,9 @@ class Case:
     # (Ford-Kac-Mazur), so any excess left in the full run comes from the nonlinear
     # coupling of the polaritons. Superradiant, where="spin" only.
     linear: bool = False
+    # Static response of the bath, INT_0^mem Sigma^R dtau, in the mean-field point of the
+    # linearised runs (set by run.py; 0 leaves the bath out, as in the f9_*_lin files).
+    bath_static: float = 0.0
     T: float = 0.6
     probe: str = "sz"
     axis: str = "x"
@@ -444,9 +447,17 @@ def drift(case: Case, dt: float, t_kick: float, *, step: bool = False):
     return f
 
 
+def bath_static(case: Case, mem_time: float) -> float:
+    """INT_0^mem_time Sigma^R(tau) dtau of the spin bath, with the same grid as ``F0`` in `Case.bath`."""
+    plain = case.at(linear=False, star=False)
+    b, om = plain.bath(mem_time), 30.0 * case.omega_c
+    tau = jnp.arange(0.0, mem_time, 0.01)
+    return float(jnp.trapezoid(twax.bath.retarded_kernel(tau, b, om, int(max(20_000, 100.0 * om * mem_time))), tau))
+
+
 def mf_point(case: Case):
     """Superradiant mean-field minimum: collective spin S0 (length N/2) and cavity alpha0."""
-    cos = case.w * case.Delta / case.g**2
+    cos = 2.0 * case.Delta / (2.0 * case.g**2 / case.w + case.bath_static)
     sin = (1.0 - cos**2) ** 0.5
     return (0.5 * case.N * sin, 0.0, -0.5 * case.N * cos), -0.5 * case.g * case.N**0.5 / case.w * sin
 

@@ -684,6 +684,9 @@ def main():
     case = Case(N=args.N, g=g_val, classical=args.classical,
                 noise_factor=tuple(args.noise_factor),
                 mf_start=args.mf_start, noiseless=args.noiseless, star=args.star, linear=args.linear, **figure, **extra)
+    if case.linear:
+        case = case.at(bath_static=m.bath_static(case, args.mem_time))
+        print(f'bath_static = {case.bath_static:.4f}, mean field S/N = {[float(x) / case.N for x in m.mf_point(case)[0]]}')
     path = args.out or data_path(args.where, args.phase)
     os.makedirs(DATA, exist_ok=True)
     out = dict(np.load(path, allow_pickle=True)) if os.path.exists(path) else {}
