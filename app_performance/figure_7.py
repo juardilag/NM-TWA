@@ -5,8 +5,8 @@ r"""Fig. 7 (fig:cost): cost of NM-TWA for the Dicke model with the cavity integr
     and for the exact Lindblad solution on the host CPU and on the H100;
 (c) throughput against the memory cutoff on the H100, A100 and L40S (window.py).
 
-Every point is the mean over independent runs (one Slurm job each), with the sample
-standard deviation as error bar (rep_stats.py). NM-TWA: data_rep2_v2/, data_n1e5_v2/,
+Every point is the median over all independent runs (one Slurm job each), with the
+interquartile range as error bar (`centre`). NM-TWA: data_rep2_v2/, data_n1e5_v2/,
 data_window_v2/ (ccr_v2.sbatch); exact solution: data_rep2/, data_n1e5/.
 
 Run:  PYTHONPATH=.:.. python figure_7.py    # writes figures/figure_7.pdf
@@ -29,10 +29,6 @@ import window as fw  # noqa: E402
 # in the folders without suffix.
 SUFFIX = "_v2"
 OUT = os.path.join(HERE, "figures", "figure_7.pdf")
-# Separate-spin jobs (b) share 8-GPU nodes, and single runs came out about twice as slow as
-# their repeats: a run is kept only if its largest size is within this fraction of the median
-# of the runs with the same settings.
-OUTLIER_TOL = 0.05
 TWA_REP = rs.REP + SUFFIX
 fw.DATA = fw.DATA + SUFFIX
 TWO_COLUMN, HEIGHT = 7.0, 1.85          # one row of three, as the original figure
@@ -75,13 +71,14 @@ def n1e5_arrays(kind, name):
         rs.REP = rep
 
 
-def not_slowed(t):
-    """Mask of the runs [runs, N] whose largest size is within OUTLIER_TOL of their median."""
-    return np.abs(t[:, -1] / np.median(t[:, -1]) - 1) < OUTLIER_TOL
+def centre(t):
+    """(median, [below, above]) over the runs, axis 0; the spread is the interquartile range."""
+    lo, mid, hi = np.percentile(np.asarray(t, dtype=float), [25, 50, 75], axis=0)
+    return mid, np.array([mid - lo, hi - mid])
 
 
 def per_size(kind, name):
-    """(N, mean, sd) of t_med over runs, pooled per size, from data_n1e5/<kind>_*/bench_<name>.npz.
+    """(N, median, spread) of t_med over runs, pooled per size, from data_n1e5/<kind>_*/bench_<name>.npz.
     For the exact arms, whose runs stop at different sizes (one job per size on the CPU,
     out of device memory on the GPU)."""
     by = {}
@@ -91,9 +88,9 @@ def per_size(kind, name):
             by.setdefault(int(n), []).append(float(t))
     ns = np.array(sorted(by))
     if not len(ns):
-        return ns, ns, ns
-    return (ns, np.array([np.mean(by[n]) for n in ns]),
-            np.array([np.std(by[n], ddof=1) if len(by[n]) > 1 else 0.0 for n in ns]))
+        return ns, ns, np.zeros((2, 0))
+    mid, err = zip(*(centre(by[n]) for n in ns))
+    return ns, np.array(mid), np.array(err).T
 
 
 def throughput():
@@ -105,10 +102,10 @@ def throughput():
         rs.REP = rep
     for tag in TAGS:
         runs = runs_of[tag]
-        mean, sd, _ = rs.throughput_stat(runs)
-        n.append(runs[0]["n_traj"]); m.append(mean); s.append(sd)
+        mid, err = centre([x["traj_steps_per_s"] for x in runs])
+        n.append(runs[0]["n_traj"]); m.append(mid); s.append(err)
         batched.append(tag.endswith("_b1e5"))
-    return np.array(n), np.array(m), np.array(s), np.array(batched)
+    return np.array(n), np.array(m), np.array(s).T, np.array(batched)
 
 
 LW, MS = 1.3, 4.0                       # the main-panel style of the other figures
@@ -131,9 +128,9 @@ def main():
 
     n, th, th_sd, batched = throughput()
     # One colour and marker per series, open markers, as in every other figure.
-    a.errorbar(n[~batched], th[~batched], th_sd[~batched], marker="o", ls="-", lw=LW,
+    a.errorbar(n[~batched], th[~batched], th_sd[:, ~batched], marker="o", ls="-", lw=LW,
                color=PAIR[0], zorder=3, label="one batch", **open_marker(PAIR[0]))
-    a.errorbar(n[batched], th[batched], th_sd[batched], marker="s", ls="none",
+    a.errorbar(n[batched], th[batched], th_sd[:, batched], marker="s", ls="none",
                color=PAIR[1], zorder=4, label=r"batches of $10^5$", **open_marker(PAIR[1]))
     a.legend(frameon=False, loc="lower right")
     a.set_xscale("log")
@@ -154,41 +151,34 @@ def main():
         else:
             N, t = n1e5_arrays("h100s", name)
             exts = [n1e5_arrays(k, name + suf) for k, suf in N1E5_EXT.get(name, ())]
-        if name.startswith("persite"):
-            ok = not_slowed(t)
-            print(f"  {name}: {int((~ok).sum())} of {len(t)} runs dropped")
-            t = t[ok]
-        m, sd = t.mean(0), t.std(0, ddof=1)
+        m, sd = centre(t)
         # Extension jobs add sizes beyond the ladder; the first size of each repeats the
         # last one so far as an overlap check.
         for Ne, te in exts:
             if Ne is None:
                 continue
             new = Ne > N.max()
-            if name.startswith("persite"):
-                ok = not_slowed(te)
-                print(f"  {name} extension: {int((~ok).sum())} of {len(te)} runs dropped")
-                te = te[ok]
+            me, se = centre(te)
             print(f"  {name}: overlap N={int(Ne[0])}: campaign {m[-1]:.2f} s, extension "
-                  f"{te[:, 0].mean():.2f} s; added N = {Ne[new].tolist()} "
-                  f"t = {np.round(te.mean(0)[new], 2).tolist()} (n={len(te)})")
+                  f"{me[0]:.2f} s; added N = {Ne[new].tolist()} "
+                  f"t = {np.round(me[new], 2).tolist()} (n={len(te)})")
             N = np.concatenate([N, Ne[new]])
-            m = np.concatenate([m, te.mean(0)[new]])
-            sd = np.concatenate([sd, te.std(0, ddof=1)[new]])
+            m = np.concatenate([m, me[new]])
+            sd = np.concatenate([sd, se[:, new]], axis=1)
         if name == "exact":                 # N = 40..64, one job per size (ccr_exact_cpu.sbatch)
             for n in (40, 48, 56, 64):
                 Nc, mc, sc = per_size("exactcpu", f"exact_cpuN{n}")
                 if len(Nc) and Nc[0] > N.max():
                     N, m, sd = (np.concatenate([N, Nc]), np.concatenate([m, mc]),
-                                np.concatenate([sd, sc]))
+                                np.concatenate([sd, sc], axis=1))
         keep = (N & (N - 1)) == 0        # powers of two, the ladder of the TWA arms
-        N, m, sd = N[keep], m[keep], sd[keep]
+        N, m, sd = N[keep], m[keep], sd[:, keep]
         b.errorbar(N, m, sd, ls=ls, lw=LW, color=col, marker=mk,
                    label=lab, **open_marker(col))
     # The exact arm on the H100 through qutip-jax (ccr_exact_gpu.sbatch).
     Ng, mg, sg = per_size("exactgpu", "exact_gpu*")
     keep = ((Ng & (Ng - 1)) == 0) | (Ng == 144)   # 144: largest N whose ncut check fits in 80 GB
-    Ng, mg, sg = Ng[keep], mg[keep], sg[keep]
+    Ng, mg, sg = Ng[keep], mg[keep], sg[:, keep]
     if len(Ng):
         b.errorbar(Ng, mg, sg, ls="--", lw=LW, color=ORDER[3], marker="v",
                    label="exact (GPU)", **open_marker(ORDER[3]))
@@ -208,7 +198,7 @@ def main():
     for kind, lab, col, mk in (("h100", "NVIDIA H100", ORDER[0], "o"), ("a100", "NVIDIA A100", ORDER[1], "s"),
                                ("l40s", "NVIDIA L40S", ORDER[2], "^")):
         mt, th, _ = fw.runs(kind)
-        d.errorbar(mt, th.mean(0), th.std(0, ddof=1), marker=mk, ls="-", lw=LW, color=col,
+        d.errorbar(mt, *centre(th), marker=mk, ls="-", lw=LW, color=col,
                    label=lab, **open_marker(col))
     d.set_xscale("log")
     d.set_yscale("log")

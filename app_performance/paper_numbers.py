@@ -69,31 +69,24 @@ print(f"  t_max 200: whole history over cutoff x{rs.pm(rs.stat(f), 2)}")
 # ---------------------------------------------------------------- fig:cost (a)
 n, m, s, batched = f7.throughput()
 print("\n== (a) throughput on one H100 (data_rep2_v2/)")
-for ni, mi, si, bi in zip(n, m, s, batched):
-    print(f"  {ni:8d} traj{' (batches of 1e5)' if bi else ''}: {mi:.2e} +- {si:.1e} steps/s")
+for ni, mi, si, bi in zip(n, m, s.sum(0), batched):
+    print(f"  {ni:8d} traj{' (batches of 1e5)' if bi else ''}: {mi:.2e} steps/s, interquartile range {si:.1e}")
 
 # ---------------------------------------------------------------- fig:cost (b), as figure_7.py draws it
 print("\n== (b) NM-TWA at 1e5 trajectories (data_n1e5_v2/)")
 for name, exts in (("collective_gpu", ()), ("persite_gpu", f7.N1E5_EXT["persite_gpu"])):
     N, a = f7.n1e5_arrays("h100s", name)
-    if name.startswith("persite"):
-        ok = f7.not_slowed(a)
-        print(f"  {name}: {int((~ok).sum())} of {len(a)} runs dropped (slower by x"
-              f"{np.round(a[~ok, -1] / np.median(a[:, -1]), 2).tolist()})")
-        a = a[ok]
-    N, mean = list(N), list(a.mean(0))
+    N, mid = list(N), list(f7.centre(a)[0])
     for kind, suf in exts:
         Ne, te = f7.n1e5_arrays(kind, name + suf)
-        ok = f7.not_slowed(te)
-        print(f"  {name}{suf}: {int((~ok).sum())} of {len(te)} runs dropped (slower by x"
-              f"{np.round(te[~ok, -1] / np.median(te[:, -1]), 2).tolist()}); overlap N={int(Ne[0])} "
-              f"x{te[ok, 0].mean() / mean[-1]:.3f}")
+        me = f7.centre(te)[0]
+        print(f"  {name}{suf}: overlap N={int(Ne[0])} x{me[0] / mid[-1]:.3f}")
         new = Ne > max(N)
         N += Ne[new].tolist()
-        mean += te[ok].mean(0)[new].tolist()
-    print(f"  {name}: " + ", ".join(f"{k}: {v:.2f}" for k, v in zip(N, mean)) + " s")
+        mid += me[new].tolist()
+    print(f"  {name}: " + ", ".join(f"{k}: {v:.2f}" for k, v in zip(N, mid)) + " s")
     if name == "collective_gpu":
-        print(f"  spread over N: max/min - 1 = {100 * (max(mean) / min(mean) - 1):.1f} %")
+        print(f"  spread over N: max/min - 1 = {100 * (max(mid) / min(mid) - 1):.1f} %")
 
 print("\n== (b) exact Lindblad solution: cavity states n_c = dim / (N + 1)")
 nc = {}
@@ -104,7 +97,8 @@ for path in (glob.glob(os.path.join(HERE, "data_rep2", "*", "bench_exact*.npz"))
         nc[int(k)] = int(d) // (int(k) + 1)
 print("  " + ", ".join(f"N={k}: {v}" for k, v in sorted(nc.items())))
 for kind, nm in (("exactcpu", "exact_cpuN64"), ("exactgpu", "exact_gpu*"), ("exactgpu", "exact_gpuN144")):
-    print(f"  {kind} {nm}: " + ", ".join(f"N={int(a)}: {b:.1f}+-{c:.1f} s" for a, b, c in zip(*f7.per_size(kind, nm))))
+    print(f"  {kind} {nm}: " + ", ".join(f"N={int(a)}: {b:.1f} s (interquartile range {c:.1f})" for a, b, c in
+          ((n, m, s) for N, M, S in [f7.per_size(kind, nm)] for n, m, s in zip(N, M, S.sum(0)))))
 
 # ---------------------------------------------------------------- fig:cost (c)
 print("\n== (c) throughput against the memory cutoff (data_window_v2/)")

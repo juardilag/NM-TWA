@@ -21,9 +21,10 @@ PYTHONPATH=.:.. python paper_numbers.py  # the numbers behind the Performance ap
 - Each timing in the data is the median over the repeats of one job, after one
   warm-up call that compiles the run and is not timed (`bench.py`, `_timed`).
   Compilation is therefore not included in any time quoted in the paper.
-- A point of Fig. 7 is the mean over independent jobs (five for NM-TWA, five or ten for
-  the exact solution), and its error bar is the sample standard deviation over jobs
-  (`rep_stats.py`).
+- A point of Fig. 7 is the median over all independent jobs (five for NM-TWA, five or ten
+  for the exact solution), and its error bar is the interquartile range (`figure_7.centre`).
+  No run is left out. The run-length, CPU and exact numbers printed by `paper_numbers.py`
+  outside the figure are means with sample standard deviations (`rep_stats.py`).
 - The exact solution runs on 8 threads of the host CPU of the H100 node (Intel Xeon
   Platinum 8468), or on the H100 through qutip-jax. Its photon cutoff n_c is the
   smallest of the candidates whose curve agrees within 10⁻⁴ with the next one
@@ -33,13 +34,11 @@ PYTHONPATH=.:.. python paper_numbers.py  # the numbers behind the Performance ap
   N = 2048, in batches of 2.5 × 10⁴ at N = 4096 (`ext`) and as ten calls of 10⁴ at
   N = 8192 (`ext3`), because the initial states alone would not fit in device memory.
   Each extension repeats the last size of the previous series: `ext` agrees with it
-  within 1 %, and `ext3`, with its smaller batches, takes 8 % longer. A run of separate
-  spins whose largest size differs by more than 5 % from the median of the five runs with
-  the same settings is left out (`figure_7.OUTLIER_TOL`). This removes two runs, both
-  about twice as slow as their repeats: job 27146925 of the series up to N = 2048 (128 s
-  against 64 s at N = 2048) and job 27146947 of `ext` (262 s against 128 s at N = 4096).
-  The jobs share 8-GPU nodes; we did not establish why they were slower.
-  `paper_numbers.py` prints the runs it drops.
+  within 1 %, and `ext3`, with its smaller batches, takes 8 % longer. Two runs
+  of separate spins were about twice as slow as their repeats: job 27146925 of the series
+  up to N = 2048 (128 s against 64 s at N = 2048) and job 27146947 of `ext` (262 s against
+  128 s at N = 4096). The jobs share 8-GPU nodes; we did not establish why they were
+  slower. The medians include them.
 - The run-length series uses batches of 2.5 × 10⁴ trajectories, so its times are
   slightly longer than those of one batch of 10⁵.
 
